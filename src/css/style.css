@@ -6565,3 +6565,39 @@ select.sell-input {
     object-fit: contain !important; /* contain, чтобы фото было видно целиком */
     background: #0a0a0f !important;
 }
+
+/* ФИКС КАРТИНОК В СДЕЛКЕ И ТОВАРЕ */
+.deal-product-image {
+    width: 80px !important;
+    height: 80px !important;
+    flex-shrink: 0 !important;
+    border-radius: 10px !important;
+    overflow: hidden !important;
+    background: #0d1b1d !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+}
+
+.deal-product-image img {
+    width: 100% !important;
+    height: 100% !important;
+    object-fit: contain !important; /* Картинка видна целиком */
+}
+
+/* Фикс для страницы товара */
+.product-image-main {
+    width: 100% !important;
+    height: 300px !important;
+    background: #0d1b1d !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    border-radius: 12px !important;
+}
+
+.product-image-main img {
+    width: 100% !important;
+    height: 100% !important;
+    object-fit: contain !important; /* Показывает фото целиком */
+}

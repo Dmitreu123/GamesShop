@@ -432,3 +432,26 @@ try {
 } catch (e) {
   console.error('[DB] Ошибка миграции категорий:', e.message);
 }
+
+// Обновление категорий для PUBG
+try {
+  db.prepare("DELETE FROM game_categories WHERE game_id = 'pubg'").run();
+  const insert = db.prepare("INSERT INTO game_categories (game_id, title, icon, commission, color) VALUES (?, ?, ?, ?, ?)");
+  const cats = [
+    ['UC', 'fas fa-coins', 10, '#f59e0b'],
+    ['Аккаунты', 'fas fa-user-circle', 15, '#3b82f6'],
+    ['Metro Royale', 'fas fa-map', 15, '#10b981'],
+    ['Акции', 'fas fa-tags', 15, '#ef4444'],
+    ['Сопровождение', 'fas fa-user-shield', 15, '#8b5cf6'],
+    ['Аренда', 'fas fa-clock', 15, '#f97316'],
+    ['Популярность', 'fas fa-fire', 15, '#dc2626'],
+    ['Другое', 'fas fa-ellipsis-h', 15, '#6b7280'],
+    ['Услуги', 'fas fa-hands-helping', 15, '#06b6d4'],
+    ['Буст', 'fas fa-rocket', 15, '#ec4899'],
+    ['Дизайн', 'fas fa-paint-brush', 15, '#a855f7']
+  ];
+  for (const c of cats) { insert.run('pubg', c[0], c[1], c[2], c[3]); }
+  console.log('[DB] Категории PUBG обновлены');
+} catch (e) {
+  console.error('[DB] Ошибка категорий PUBG:', e.message);
+}
