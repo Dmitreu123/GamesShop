@@ -256,4 +256,39 @@ router.get('/:username/reviews', (req, res) => {
   res.json({ reviews });
 });
 
+// 1. Запрос на сброс пароля (отправка кода)
+router.post('/forgot-password', async (req, res) => {
+  try {
+    const { email } = req.body;
+    const user = db.prepare("SELECT * FROM users WHERE email = ?").get(email);
+    
+    // Из соображений безопасности не говорим, существует ли юзер
+    if (!user) return res.json({ message: 'Если аккаунт существует, код отправлен.' });
+
+    const code = Math.floor(100000 + Math.random() * 900000).toString();
+    db.prepare("UPDATE users SET verify_code = ? WHERE id = ?").run(code, user.id);
+
+    const sent = await sendVerificationCode(email, code);
+    if (!sent) throw new Error('Ошибка отправки');
+
+    res.json({ message: 'Код отправлен на почту', email });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+// 2. Установка нового пароля
+router.post('/reset-password', (req, res) => {
+  const { email, code, newPassword } = req.body;
+  const user = db.prepare("SELECT * FROM users WHERE email = ?").get(email);
+
+  if (!user) return res.status(404).json({ error: 'Пользователь не найден' });
+  if (user.verify_code !== code) return res.status(400).json({ error: 'Неверный код' });
+
+  const hashedPassword = bcrypt.hashSync(newPassword, 10);
+  db.prepare("UPDATE users SET password_hash = ?, verify_code = NULL WHERE id = ?").run(hashedPassword, user.id);
+
+  res.json({ message: 'Пароль успешно изменен!' });
+});
+
 export default router;

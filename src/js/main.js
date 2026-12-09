@@ -236,7 +236,7 @@ applyFilter();
 }
 
 function initSearch() {
-    const input = document.getElementById('searchInput');
+    const input = document.getElementById('gameSearch');
     const suggestionsBox = document.getElementById('searchSuggestions');
 
     if (!input || !suggestionsBox) return;
@@ -244,12 +244,10 @@ function initSearch() {
     input.addEventListener('input', debounce((e) => {
         const query = e.target.value.toLowerCase().trim();
         
-        // 1. Фильтруем товары на странице
         currentFilter.query = query;
         pagination.currentPage = 1;
         applyFilter();
 
-        // 2. Показываем подсказки
         if (query.length < 1) {
             suggestionsBox.classList.remove('active');
             return;
@@ -265,10 +263,7 @@ function initSearch() {
                             ? `<img src="${g.icon}">` 
                             : `<i class="${g.icon || 'fas fa-gamepad'}" style="color:#00e5ff;"></i>`}
                     </div>
-                    <div class="suggestion-info">
-                        <div class="suggestion-name">${g.name}</div>
-                        <div class="suggestion-cats">Аккаунты, UC, Бусты, Услуги</div>
-                    </div>
+                    <div class="suggestion-name">${g.name}</div>
                 </div>
             `).join('');
             suggestionsBox.classList.add('active');

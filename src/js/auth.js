@@ -133,6 +133,20 @@ export function updateAuthUI() {
     }
 }
 
+export async function requestPasswordReset(email) {
+    return await request('/api/users/forgot-password', {
+        method: 'POST',
+        body: JSON.stringify({ email })
+    });
+}
+
+export async function resetPassword(email, code, newPassword) {
+    return await request('/api/users/reset-password', {
+        method: 'POST',
+        body: JSON.stringify({ email, code, newPassword })
+    });
+}
+
 document.addEventListener('DOMContentLoaded', () => {
     updateAuthUI();
     if (isLoggedIn()) {
