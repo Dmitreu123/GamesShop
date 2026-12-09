@@ -241,37 +241,56 @@ function initSearch() {
 
     if (!input || !suggestionsBox) return;
 
+    // Функция рендера списка
+    const renderSuggestions = (gamesList) => {
+        if (gamesList.length === 0) {
+            suggestionsBox.innerHTML = '<div style="padding: 15px; color: #888; text-align: center;">Ничего не найдено</div>';
+            suggestionsBox.classList.add('active');
+            return;
+        }
+
+        suggestionsBox.innerHTML = gamesList.map(g => `
+            <div class="suggestion-item" onclick="window.location.href='/game.html?id=${g.id}'">
+                <div class="suggestion-icon">
+                    ${g.icon && (g.icon.includes('http') || g.icon.startsWith('/')) 
+                        ? `<img src="${g.icon}">` 
+                        : `<i class="${g.icon || 'fas fa-gamepad'}" style="color:#00e5ff;"></i>`}
+                </div>
+                <div class="suggestion-info">
+                    <div class="suggestion-name">${g.name}</div>
+                    <div class="suggestion-cats">Аккаунты, Валюта, Бусты</div>
+                </div>
+            </div>
+        `).join('');
+        suggestionsBox.classList.add('active');
+    };
+
+    // 1. Показываем ВСЕ игры при клике на поиск
+    input.addEventListener('focus', () => {
+        if (input.value.trim().length === 0) {
+            renderSuggestions(allGames);
+        }
+    });
+
+    // 2. Фильтруем при вводе
     input.addEventListener('input', debounce((e) => {
         const query = e.target.value.toLowerCase().trim();
         
+        // Фильтруем товары на странице
         currentFilter.query = query;
         pagination.currentPage = 1;
         applyFilter();
 
-        if (query.length < 1) {
-            suggestionsBox.classList.remove('active');
-            return;
-        }
-
-        const matches = allGames.filter(g => g.name.toLowerCase().includes(query)).slice(0, 5);
-
-        if (matches.length > 0) {
-            suggestionsBox.innerHTML = matches.map(g => `
-                <div class="suggestion-item" onclick="window.location.href='/game.html?id=${g.id}'">
-                    <div class="suggestion-icon">
-                        ${g.icon && (g.icon.includes('http') || g.icon.startsWith('/')) 
-                            ? `<img src="${g.icon}">` 
-                            : `<i class="${g.icon || 'fas fa-gamepad'}" style="color:#00e5ff;"></i>`}
-                    </div>
-                    <div class="suggestion-name">${g.name}</div>
-                </div>
-            `).join('');
-            suggestionsBox.classList.add('active');
+        // Фильтруем игры для подсказок
+        if (query.length === 0) {
+            renderSuggestions(allGames); // Если стерли текст, показываем все игры
         } else {
-            suggestionsBox.classList.remove('active');
+            const matches = allGames.filter(g => g.name.toLowerCase().includes(query));
+            renderSuggestions(matches);
         }
     }, 300));
 
+    // Скрываем при клике вне поиска
     document.addEventListener('click', (e) => {
         if (!input.contains(e.target) && !suggestionsBox.contains(e.target)) {
             suggestionsBox.classList.remove('active');

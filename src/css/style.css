@@ -6535,3 +6535,33 @@ select.sell-input {
     background-size: 12px auto !important;
 }
 
+
+/* ФИКС КАРТИНОК НА МОБИЛЬНЫХ */
+.deal-product-image {
+    width: 80px !important;
+    height: 80px !important;
+    flex-shrink: 0 !important;
+    border-radius: 10px !important;
+    overflow: hidden !important;
+    background: #0a0a0f !important;
+}
+.deal-product-image img {
+    width: 100% !important;
+    height: 100% !important;
+    object-fit: cover !important;
+}
+
+/* Фикс главной картинки на странице товара */
+.product-gallery-block .gallery-main {
+    width: 100% !important;
+    height: auto !important;
+    aspect-ratio: 1 / 1 !important;
+    overflow: hidden !important;
+    border-radius: 16px !important;
+}
+.product-gallery-block .gallery-main img {
+    width: 100% !important;
+    height: 100% !important;
+    object-fit: contain !important; /* contain, чтобы фото было видно целиком */
+    background: #0a0a0f !important;
+}
