@@ -5,7 +5,7 @@
 import { getToken, getUser } from './auth.js';
 import { escapeHTML, showToast } from './utils.js';
 
-const COMMISSION_RATE_UC = 0.10;      // 10% для UC
+const COMMISSION_RATE_UC = 0.05;      // 10% для UC
 const COMMISSION_RATE_DEFAULT = 0.15; // 15% для остальных
 const MIN_PRICE = 50;
 const PREMIUM_PRICE = 19;

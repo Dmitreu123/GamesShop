@@ -438,7 +438,7 @@ try {
   db.prepare("DELETE FROM game_categories WHERE game_id = 'pubg'").run();
   const insert = db.prepare("INSERT INTO game_categories (game_id, title, icon, commission, color) VALUES (?, ?, ?, ?, ?)");
   const cats = [
-    ['UC', 'fas fa-coins', 10, '#f59e0b'],
+    ['UC', 'fas fa-coins', 5, '#f59e0b'],
     ['Аккаунты', 'fas fa-user-circle', 15, '#3b82f6'],
     ['Metro Royale', 'fas fa-map', 15, '#10b981'],
     ['Акции', 'fas fa-tags', 15, '#ef4444'],
