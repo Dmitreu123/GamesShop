@@ -1,86 +1,176 @@
-/* ==========================================================
-   Модалка продажи — 5 шагов
-   ========================================================== */
+/* ============================================================
+   Мастер продажи — 5 шагов (UC + старые категории)
+   ============================================================ */
 
 import { getToken, getUser } from './auth.js';
 import { escapeHTML, showToast } from './utils.js';
 
-// Если редактируем, меняем текст кнопки (если она есть в HTML)
-document.addEventListener('DOMContentLoaded', () => {
-});
-
-const COMMISSION_RATE = 0.15;   // 15%
+const COMMISSION_RATE_UC = 0.10;      // 10% для UC
+const COMMISSION_RATE_DEFAULT = 0.15; // 15% для остальных
 const MIN_PRICE = 50;
-const PREMIUM_PRICE = 19;       // разово
-const BOOST_PRICE = 9;          // за сутки авто
-const PREMIUM_FREE = true;      // ← когда сайт запустится — false
+const PREMIUM_PRICE = 19;
+const BOOST_PRICE = 9;
+const PREMIUM_FREE = true;
+
+const UC_PRESETS = [
+  10, 60, 120, 180, 325, 355, 360, 385, 660, 720, 960, 985,
+  1045, 1320, 1800, 1920, 1950, 2125, 2460, 3850, 4000, 4510,
+  5650, 8100, 8400, 15200, 16200, 16800, 24300, 32400, 33600,
+  40500, 42000, 81000, 84000
+];
 
 let state = {
   step: 1,
   game: null,
   category: null,
+  categoryTitle: '',
   title: '',
   description: '',
   transferType: 'full',
+  ucAmount: null,
+  customUc: '',
+  autoTitle: false,
   images: [],
   price: 0,
+  keys: '',
   login: '',
   password: '',
   accountId: '',
   comment: '',
-  wantPremium: true,     // по умолчанию выбран премиум
+  wantPremium: true,
   wantAutoBoost: false
 };
 
 let gamesList = [];
 
-/* ---------- Открытие модалки ---------- */
-
-export async function openSellModal({ gameId, categoryId } = {}) {
-    if (gamesList.length === 0) {
-        try {
-            const res = await fetch('/api/games');
-            gamesList = await res.json();
-        } catch {
-            showToast('Не удалось загрузить игры', 'error');
-            return;
-        }
+// --- Стили для новых UC-элементов (добавляются один раз) ---
+function injectStyles() {
+  if (document.getElementById('uc-sell-styles')) return;
+  const style = document.createElement('style');
+  style.id = 'uc-sell-styles';
+  style.textContent = `
+    .uc-chips-grid { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+    .uc-chip {
+      padding: 9px 13px; border-radius: 12px; background: #161d22; border: 1px solid #263238;
+      color: #dbe4eb; font-size: 13px; font-weight: 600; cursor: pointer; transition: .2s;
     }
+    .uc-chip.active {
+      border-color: #00e5ff; color: #00e5ff; background: rgba(0,229,255,0.12);
+      box-shadow: 0 0 10px rgba(0,229,255,0.2);
+    }
+    .uc-price-grid {
+      display: grid; grid-template-columns: 1fr auto 1fr; gap: 10px; align-items: end; margin-top: 10px;
+    }
+    .uc-price-card {
+      background: #141b20; border: 1px solid #263238; border-radius: 14px; padding: 10px 12px;
+    }
+    .uc-price-card.income { border-color: rgba(16,185,129,0.4); }
+    .uc-price-card .sell-label { margin-top: 0; margin-bottom: 6px; display: block; }
+    .uc-price-card .sell-input {
+      background: transparent !important; border: none !important; padding: 4px 0 !important;
+      font-size: 18px !important; font-weight: 700 !important; width: 100%;
+    }
+    .uc-price-card.income .sell-input { color: #10b981 !important; }
+    .uc-price-swap {
+      color: #00e5ff; font-size: 16px; padding-bottom: 16px; opacity: .8;
+    }
+    .uc-transfer-summary {
+      display: flex; align-items: center; gap: 12px; padding: 14px;
+      background: #141b20; border: 1px solid #263238; border-radius: 14px; margin-bottom: 16px;
+    }
+    .uc-transfer-summary-icon {
+      width: 42px; height: 42px; border-radius: 12px; background: rgba(0,229,255,0.12);
+      color: #00e5ff; display: flex; align-items: center; justify-content: center; font-size: 18px;
+      flex-shrink: 0;
+    }
+    .uc-transfer-summary-title { color: #fff; font-weight: 700; font-size: 15px; }
+    .uc-transfer-summary-sub { color: #8b98a5; font-size: 12.5px; margin-top: 3px; }
+    .uc-buyer-info {
+      background: rgba(0,229,255,0.07); border: 1px solid rgba(0,229,255,0.25);
+      border-radius: 14px; padding: 14px; margin-top: 14px;
+    }
+    .uc-buyer-info-title { color: #fff; font-weight: 700; font-size: 14px; display: flex; align-items: center; gap: 8px; }
+    .uc-buyer-info ul { margin: 8px 0 0 18px; padding: 0; color: #cbd5e1; font-size: 13px; }
+    .uc-buyer-info li { margin-bottom: 4px; }
+  `;
+  document.head.appendChild(style);
+}
 
-    state = {
-        step: 1,
-        game: gameId || null,
-        category: categoryId || null,
-categoryTitle: arguments[0]?.categoryTitle || '', // <-- ДОБАВЬ ЭТУ СТРОЧКУ
-        title: '',
-        description: '',
-        transferType: 'full',
-        images: [],
-        price: 0,
-        login: '',
-        password: '',
-        accountId: '',
-        comment: '',
-        wantPremium: true,
-        wantAutoBoost: false
-    };
+function isUcCategory() {
+  const title = String(state.categoryTitle || '').toLowerCase();
+  const cat = String(state.category || '').toLowerCase();
+  return cat === 'items' || cat === 'uc' || title.includes('uc') || title.includes('валют') || title.includes('донат');
+}
 
-    render();
-    document.getElementById('sellModal').classList.add('open');
-    document.body.style.overflow = 'hidden';
+function isAccountCategory() {
+  const title = String(state.categoryTitle || '').toLowerCase();
+  const cat = String(state.category || '').toLowerCase();
+  return cat === 'accounts' || cat === 'account' || title.includes('аккаунт');
+}
+
+function getCommissionRate() {
+  return isUcCategory() ? COMMISSION_RATE_UC : COMMISSION_RATE_DEFAULT;
+}
+
+function getUcValue() {
+  if (state.ucAmount === 'other') return Number(state.customUc) || 0;
+  return Number(state.ucAmount) || 0;
+}
+
+// --- Открытие модалки ---
+export async function openSellModal({ gameId = null, categoryId = null, categoryTitle = '' } = {}) {
+  injectStyles();
+  if (gamesList.length === 0) {
+    try {
+      const res = await fetch('/api/games');
+      gamesList = await res.json();
+    } catch {
+      showToast('Не удалось загрузить игры', 'error');
+      return;
+    }
+  }
+
+  state = {
+    step: 1,
+    game: gameId || null,
+    category: categoryId || null,
+    categoryTitle: categoryTitle || '',
+    title: '',
+    description: '',
+    transferType: isUcCategory() ? 'id' : 'full',
+    ucAmount: null,
+    customUc: '',
+    autoTitle: false,
+    images: [],
+    price: 0,
+    keys: '',
+    login: '',
+    password: '',
+    accountId: '',
+    comment: '',
+    wantPremium: true,
+    wantAutoBoost: false
+  };
+
+  const modal = document.getElementById('sellModal');
+  if (modal) modal.classList.add('open');
+  document.body.style.overflow = 'hidden';
+  render();
 }
 
 export function closeSellModal() {
-  document.getElementById('sellModal').classList.remove('open');
+  const modal = document.getElementById('sellModal');
+  if (modal) modal.classList.remove('open');
   document.body.style.overflow = '';
 }
-
-/* ---------- Рендер ---------- */
 
 const STEP_LABELS = ['Основное', 'Фото', 'Цена', 'Данные', 'Премиум'];
 
 function render() {
+  injectStyles();
   const modal = document.getElementById('sellModal');
+  if (!modal) return;
+
   modal.innerHTML = `
     <div class="sell-modal-content">
       <button class="modal-close" id="sellModalClose"><i class="fas fa-times"></i></button>
@@ -91,16 +181,18 @@ function render() {
             <div class="sell-progress-dot">${state.step > n ? '<i class="fas fa-check"></i>' : n}</div>
             <div class="sell-progress-label">${STEP_LABELS[n-1]}</div>
           </div>
-        `).join('<div class="sell-progress-line"></div>')}
+        `).join('')}
+        <div class="sell-progress-line"></div>
       </div>
 
       <div class="sell-step-body" id="sellStepBody"></div>
 
       <div class="sell-step-footer">
-        ${state.step > 1 ? '<button class="btn btn-outline" id="sellPrev"><i class="fas fa-arrow-left"></i> Назад</button>' : '<div></div>'}
+        ${state.step > 1 ? `<button class="btn btn-outline" id="sellPrev"><i class="fas fa-arrow-left"></i> Назад</button>` : `<div></div>`}
         ${state.step < 5
-          ? '<button class="btn btn-primary" id="sellNext">Далее <i class="fas fa-arrow-right"></i></button>'
-          : '<button class="btn btn-primary" id="sellPublish"><i class="fas fa-check"></i> Опубликовать</button>'}
+          ? `<button class="btn btn-primary" id="sellNext">Далее <i class="fas fa-arrow-right"></i></button>`
+          : `<button class="btn btn-primary" id="sellPublish"><i class="fas fa-check"></i> Опубликовать</button>`
+        }
       </div>
     </div>
   `;
@@ -115,6 +207,7 @@ function render() {
 
 function renderStep() {
   const body = document.getElementById('sellStepBody');
+  if (!body) return;
   if (state.step === 1) body.innerHTML = step1();
   if (state.step === 2) body.innerHTML = step2();
   if (state.step === 3) body.innerHTML = step3();
@@ -123,17 +216,104 @@ function renderStep() {
   bindStepEvents();
 }
 
-/* ---------- Шаг 1: Основное ---------- */
-
+/* -------- Шаг 1: Основное -------- */
 function step1() {
   const gameOptions = gamesList.map(g =>
     `<option value="${g.id}" ${state.game === g.id ? 'selected' : ''}>${escapeHTML(g.name)}</option>`
   ).join('');
 
   const currentGame = gamesList.find(g => g.id === state.game);
-  const categoryOptions = currentGame
-    ? currentGame.categories.map(c => `<option value="${c}" ${state.category === c ? 'selected' : ''}>${c}</option>`).join('')
-    : '';
+  const categoryOptions = currentGame?.categories?.map(c =>
+    `<option value="${c.id}" ${state.category === c.id ? 'selected' : ''}>${escapeHTML(c.title || c.name || 'Категория')}</option>`
+  ).join('');
+
+  const uc = isUcCategory();
+  const acc = isAccountCategory();
+
+  let transferHtml = '';
+  if (uc) {
+    transferHtml = `
+      <label class="sell-label" style="margin-top:14px;">Способ передачи</label>
+      <div class="sell-radio-group">
+        <label class="sell-radio ${state.transferType === 'id' ? 'active' : ''}">
+          <input type="radio" name="sfTransfer" value="id" ${state.transferType === 'id' ? 'checked' : ''}>
+          <div>
+            <div class="sell-radio-title">ID игрока</div>
+            <div class="sell-radio-desc">Донат по ID (без входа в аккаунт)</div>
+          </div>
+        </label>
+        <label class="sell-radio ${state.transferType === 'promo' ? 'active' : ''}">
+          <input type="radio" name="sfTransfer" value="promo" ${state.transferType === 'promo' ? 'checked' : ''}>
+          <div>
+            <div class="sell-radio-title">Промокод</div>
+            <div class="sell-radio-desc">Активация подарочной карты (без входа в аккаунт)</div>
+          </div>
+        </label>
+        <label class="sell-radio ${state.transferType === 'ingame' ? 'active' : ''}">
+          <input type="radio" name="sfTransfer" value="ingame" ${state.transferType === 'ingame' ? 'checked' : ''}>
+          <div>
+            <div class="sell-radio-title">Внутриигровой магазин</div>
+            <div class="sell-radio-desc">Донат со входом в аккаунт</div>
+          </div>
+        </label>
+      </div>
+
+      <label class="sell-label" style="margin-top:14px;">Количество UC</label>
+      <div class="uc-chips-grid" id="sfUcChips">
+        ${UC_PRESETS.map(v => `
+          <button type="button" class="uc-chip ${state.ucAmount === v ? 'active' : ''}" data-uc="${v}">${v} UC</button>
+        `).join('')}
+        <button type="button" class="uc-chip ${state.ucAmount === 'other' ? 'active' : ''}" data-uc="other">Другое</button>
+      </div>
+      <div id="sfCustomUcWrap" style="margin-top:10px; ${state.ucAmount === 'other' ? '' : 'display:none;'}">
+        <input type="number" id="sfCustomUc" class="sell-input" min="1" placeholder="Введите количество UC" value="${escapeHTML(String(state.customUc || ''))}">
+      </div>
+    `;
+  } else if (acc) {
+    transferHtml = `
+      <label class="sell-label" style="margin-top:14px;">Способ передачи</label>
+      <div class="sell-radio-group">
+        <label class="sell-radio ${state.transferType === 'full' ? 'active' : ''}">
+          <input type="radio" name="sfTransfer" value="full" ${state.transferType === 'full' ? 'checked' : ''}>
+          <div>
+            <div class="sell-radio-title">Полный доступ</div>
+            <div class="sell-radio-desc">Личный аккаунт с доступом ко всем привязкам</div>
+          </div>
+        </label>
+        <label class="sell-radio ${state.transferType === 'partial' ? 'active' : ''}">
+          <input type="radio" name="sfTransfer" value="partial" ${state.transferType === 'partial' ? 'checked' : ''}>
+          <div>
+            <div class="sell-radio-title">Частичный доступ</div>
+            <div class="sell-radio-desc">Без смены некоторых привязок</div>
+          </div>
+        </label>
+      </div>
+    `;
+  } else {
+    transferHtml = `
+      <label class="sell-label" style="margin-top:14px;">Способ передачи</label>
+      <div class="sell-radio-group">
+        <label class="sell-radio ${state.transferType === 'full' ? 'active' : ''}">
+          <input type="radio" name="sfTransfer" value="full" ${state.transferType === 'full' ? 'checked' : ''}>
+          <div>
+            <div class="sell-radio-title">Полный доступ</div>
+            <div class="sell-radio-desc">Личный аккаунт с доступом ко всем привязкам</div>
+          </div>
+        </label>
+        <label class="sell-radio ${state.transferType === 'partial' ? 'active' : ''}">
+          <input type="radio" name="sfTransfer" value="partial" ${state.transferType === 'partial' ? 'checked' : ''}>
+          <div>
+            <div class="sell-radio-title">Частичный доступ</div>
+            <div class="sell-radio-desc">Без смены некоторых привязок</div>
+          </div>
+        </label>
+      </div>
+    `;
+  }
+
+  const titlePlaceholder = uc
+    ? `Например: ${currentGame?.name || 'PUBG Mobile'} ${getUcValue() || 60} UC`
+    : `Например: ${currentGame?.name || 'PUBG Mobile'} аккаунт с 50 скинами`;
 
   return `
     <h2 class="sell-step-title">Основная информация</h2>
@@ -152,34 +332,17 @@ function step1() {
       </select>
     ` : ''}
 
-    <label class="sell-label" style="margin-top:14px;">Способ передачи</label>
-    <div class="sell-radio-group">
-      <label class="sell-radio ${state.transferType === 'full' ? 'active' : ''}">
-        <input type="radio" name="sfTransfer" value="full" ${state.transferType === 'full' ? 'checked' : ''}>
-        <div>
-          <div class="sell-radio-title">Полный доступ</div>
-          <div class="sell-radio-desc">Личный аккаунт с доступом ко всем привязкам</div>
-        </div>
-      </label>
-      <label class="sell-radio ${state.transferType === 'partial' ? 'active' : ''}">
-        <input type="radio" name="sfTransfer" value="partial" ${state.transferType === 'partial' ? 'checked' : ''}>
-        <div>
-          <div class="sell-radio-title">Частичный доступ</div>
-          <div class="sell-radio-desc">Без смены некоторых привязок</div>
-        </div>
-      </label>
-    </div>
+    ${transferHtml}
 
     <label class="sell-label" style="margin-top:14px;">Название товара</label>
-    <input type="text" id="sfTitle" class="sell-input" placeholder="Например: PUBG Mobile аккаунт с 50 мифик скинами" value="${escapeHTML(state.title)}" maxlength="120">
+    <input type="text" id="sfTitle" class="sell-input" placeholder="${escapeHTML(titlePlaceholder)}" value="${escapeHTML(state.title)}" maxlength="120">
 
     <label class="sell-label" style="margin-top:14px;">Описание</label>
     <textarea id="sfDescription" class="sell-input" rows="4" placeholder="Что входит в товар, условия сделки..." maxlength="2000">${escapeHTML(state.description)}</textarea>
   `;
 }
 
-/* ---------- Шаг 2: Фото ---------- */
-
+/* -------- Шаг 2: Фото -------- */
 function step2() {
   return `
     <h2 class="sell-step-title">Фото товара (до 10)</h2>
@@ -191,7 +354,7 @@ function step2() {
       ${state.images.map((f, i) => `
         <div class="sell-photo-item">
           <img src="${URL.createObjectURL(f)}" alt="">
-          <button class="sell-photo-remove" data-idx="${i}"><i class="fas fa-times"></i></button>
+          <button type="button" class="sell-photo-remove" data-idx="${i}"><i class="fas fa-times"></i></button>
           ${i === 0 ? '<div class="sell-photo-main">Главное</div>' : ''}
         </div>
       `).join('')}
@@ -207,85 +370,149 @@ function step2() {
   `;
 }
 
-/* ---------- Шаг 3: Цена ---------- */
-
+/* -------- Шаг 3: Цена (Цена ⇄ Доход + 10%/15%) -------- */
 function step3() {
+  const rate = getCommissionRate();
   const price = Number(state.price) || 0;
-  const income = price > 0 ? Math.max(0, Math.floor(price * (1 - COMMISSION_RATE))) : 0;
+  const income = price > 0 ? Math.max(0, Math.floor(price * (1 - rate))) : 0;
 
   return `
     <h2 class="sell-step-title">Цена товара</h2>
 
-    <div class="sell-price-row">
-      <div class="sell-price-box">
-        <label class="sell-label">Цена</label>
-        <input type="number" id="sfPrice" class="sell-input" placeholder="50" min="${MIN_PRICE}" value="${state.price || ''}">
+    <div class="uc-price-grid">
+      <div class="uc-price-card">
+        <label class="sell-label">Цена товара</label>
+        <input type="number" id="sfPrice" class="sell-input" placeholder="50" min="${MIN_PRICE}" value="${price || ''}">
       </div>
-      <div class="sell-price-arrow"><i class="fas fa-arrow-right"></i></div>
-      <div class="sell-price-box">
-        <label class="sell-label">Вы получите</label>
-        <div class="sell-income">${income} ₽</div>
+      <div class="uc-price-swap"><i class="fas fa-arrows-alt-h"></i></div>
+      <div class="uc-price-card income">
+        <label class="sell-label">Доход</label>
+        <input type="number" id="sfIncome" class="sell-input" placeholder="0" min="0" value="${income || ''}">
       </div>
     </div>
 
-    <div class="sell-hint">
+    <div class="sell-hint" style="margin-top:16px;">
       Минимальная цена — ${MIN_PRICE} ₽<br>
-      Комиссия сервиса — ${Math.round(COMMISSION_RATE * 100)}%<br>
+      Комиссия сервиса — ${Math.round(rate * 100)}%<br>
       После подтверждения заказа вы получите указанную сумму.
     </div>
   `;
 }
 
-/* ---------- Шаг 4: Данные ---------- */
-
+/* -------- Шаг 4: Данные -------- */
 function step4() {
-    // Проверяем, является ли категория "Аккаунты" (по ID или названию)
-    // Если в базе ID=1 это Аккаунты, а название содержит "Аккаунт"
-    const isAccount = state.category === 1 || state.category === 'accounts' || (state.categoryTitle && state.categoryTitle.toLowerCase().includes('аккаунт'));
+  const uc = isUcCategory();
+  const acc = isAccountCategory();
+
+  if (uc) {
+    const map = {
+      id: {
+        icon: 'fas fa-id-card',
+        title: 'ID игрока',
+        desc: 'Донат по ID (без входа в аккаунт)',
+        buyer: 'Игровой ID'
+      },
+      promo: {
+        icon: 'fas fa-ticket-alt',
+        title: 'Промокод',
+        desc: 'Активация подарочной карты (без входа в аккаунт)',
+        buyer: 'Активация промокода'
+      },
+      ingame: {
+        icon: 'fas fa-store',
+        title: 'Внутриигровой магазин',
+        desc: 'Донат со входом в аккаунт',
+        buyer: 'Логин и пароль от аккаунта'
+      }
+    };
+    const t = map[state.transferType] || map.id;
 
     return `
-        <h2 class="sell-step-title">Данные товара</h2>
-        <p style="color:var(--text-dim);font-size:13px;margin-bottom:14px;">
-            Эти данные покупатель увидит только после оплаты сделки.
-        </p>
+      <h2 class="sell-step-title">Данные товара</h2>
+      <p style="color:var(--text-dim);font-size:13px;margin-bottom:14px;">
+        Эти данные покупатель увидит только после оплаты сделки.
+      </p>
 
-${!isAccount ? `
-    <label class="sell-label" style="color: #ff9800;">Ключи / Коды для автовыдачи</label>
-    <p style="font-size: 12px; color: #888; margin-bottom: 5px;">Вставьте ключи (каждый с новой строки). Покупатель получит один ключ после покупки.</p>
-    <textarea id="sfKeys" class="sell-input" rows="4" placeholder="Ключ 1&#10;Ключ 2&#10;Ключ 3">${state.keys || ''}</textarea>
-` : ''}
-
-        ${isAccount ? `
-            <label class="sell-label">Логин</label>
-            <input type="text" id="sfLogin" class="sell-input" value="${state.login || ''}" placeholder="Логин от аккаунта">
-
-            <label class="sell-label" style="margin-top:14px;">Пароль</label>
-            <div style="position:relative;">
-                <input type="password" id="sfPassword" class="sell-input" value="${state.password || ''}" placeholder="Пароль">
-                <button type="button" id="sfTogglePass" style="position:absolute; right:10px; top:10px; background:none; border:none; color:#888;"><i class="fas fa-eye"></i></button>
-            </div>
-        ` : ''}
-
-        <label class="sell-label" style="margin-top:14px;">
-            ${isAccount ? 'ID аккаунта / Ник' : 'ID игрока / Ник для зачисления'}
-        </label>
-        <input type="text" id="sfAccountId" class="sell-input" value="${state.accountId || ''}" placeholder="${isAccount ? 'ID или ник' : 'Введите ваш ID или ник в игре'}">
-
-        <label class="sell-label" style="margin-top:14px;">Комментарий</label>
-        <textarea id="sfComment" class="sell-input" rows="3" placeholder="Любая доп. информация для покупателя">${state.comment || ''}</textarea>
-
-        <div class="sell-warning">
-            🔒 <b>Данные защищены</b>. Покупатель получит их только после оплаты.
+      <div class="uc-transfer-summary">
+        <div class="uc-transfer-summary-icon"><i class="${t.icon}"></i></div>
+        <div>
+          <div class="uc-transfer-summary-title">${t.title}</div>
+          <div class="uc-transfer-summary-sub">${t.desc}</div>
         </div>
+      </div>
+
+      ${state.transferType === 'promo' ? `
+        <label class="sell-label">Коды / Промокоды для автовыдачи</label>
+        <p style="font-size:12px;color:#888;margin-bottom:6px;">Вставьте коды (каждый с новой строки). Покупатель получит один код после покупки.</p>
+        <textarea id="sfKeys" class="sell-input" rows="4" placeholder="Код 1&#10;Код 2&#10;Код 3">${escapeHTML(state.keys || '')}</textarea>
+      ` : ''}
+
+      <label class="sell-label" style="margin-top:14px;">Сообщение / Инструкция для покупателя</label>
+      <textarea id="sfComment" class="sell-input" rows="3" placeholder="Например: Привет! После оплаты пришлите ваш ID игрока...">${escapeHTML(state.comment || '')}</textarea>
+
+      <div class="uc-buyer-info">
+        <div class="uc-buyer-info-title">
+          <i class="fas fa-box-open" style="color:#00e5ff;"></i>
+          Покупатель укажет после оплаты
+        </div>
+        <ul>
+          <li>${t.buyer}</li>
+        </ul>
+      </div>
+
+      <div class="sell-warning">
+        <i class="fas fa-lock"></i> <b>Данные защищены.</b> Покупатель получит их только после оплаты.
+      </div>
     `;
+  }
+
+  // Остальные категории — как было
+  const isAcc = acc || state.category === 'accounts';
+  return `
+    <h2 class="sell-step-title">Данные товара</h2>
+    <p style="color:var(--text-dim);font-size:13px;margin-bottom:14px;">
+      Эти данные покупатель увидит только после оплаты сделки.
+    </p>
+
+    ${!isAcc ? `
+      <label class="sell-label">Ключи / Коды для автовыдачи</label>
+      <p style="font-size:12px;color:#888;margin-bottom:6px;">Вставьте ключи (каждый с новой строки). Покупатель получит один ключ после покупки.</p>
+      <textarea id="sfKeys" class="sell-input" rows="4" placeholder="Ключ 1&#10;Ключ 2&#10;Ключ 3">${escapeHTML(state.keys || '')}</textarea>
+    ` : ''}
+
+    ${isAcc ? `
+      <label class="sell-label">Логин</label>
+      <input type="text" id="sfLogin" class="sell-input" value="${escapeHTML(state.login || '')}" placeholder="Логин от аккаунта">
+
+      <label class="sell-label" style="margin-top:14px;">Пароль</label>
+      <div style="position:relative;">
+        <input type="password" id="sfPassword" class="sell-input" value="${escapeHTML(state.password || '')}" placeholder="Пароль">
+        <button type="button" id="sfTogglePass" style="position:absolute;right:10px;top:10px;background:none;border:none;color:#888;"><i class="fas fa-eye"></i></button>
+      </div>
+    ` : ''}
+
+    <label class="sell-label" style="margin-top:14px;">
+      ${isAcc ? 'ID аккаунта / Ник' : 'ID игрока / Ник для зачисления'}
+    </label>
+    <input type="text" id="sfAccountId" class="sell-input" value="${escapeHTML(state.accountId || '')}" placeholder="${isAcc ? 'ID или ник' : 'Введите ваш ID или ник'}">
+
+    <label class="sell-label" style="margin-top:14px;">Комментарий</label>
+    <textarea id="sfComment" class="sell-input" rows="3" placeholder="Любая доп. информация для покупателя">${escapeHTML(state.comment || '')}</textarea>
+
+    <div class="sell-warning">
+      <i class="fas fa-lock"></i> <b>Данные защищены.</b> Покупатель получит их только после оплаты.
+    </div>
+  `;
 }
 
-
-/* ---------- Шаг 5: Премиум ---------- */
-
+/* -------- Шаг 5: Премиум (оставляем как было) -------- */
 function step5() {
-  const priceLabel = PREMIUM_FREE ? '<s style="color:#6a7a92;">19 ₽</s> <span style="color:#10b981;font-weight:700;">Бесплатно</span>' : '<b style="color:white;">19 ₽</b>';
-  const boostLabel = PREMIUM_FREE ? '<s style="color:#6a7a92;">9 ₽/сутки</s> <span style="color:#10b981;font-weight:700;">Бесплатно</span>' : '<b style="color:white;">9 ₽/сутки</b>';
+  const priceLabel = PREMIUM_FREE
+    ? `<s style="color:#6a7a92;">19 ₽</s> <span style="color:#10b981;font-weight:700;">Бесплатно</span>`
+    : `<b style="color:#fff;">${PREMIUM_PRICE} ₽</b>`;
+  const boostLabel = PREMIUM_FREE
+    ? `<s style="color:#6a7a92;">9 ₽/сутки</s> <span style="color:#10b981;font-weight:700;">Бесплатно</span>`
+    : `<b style="color:#fff;">${BOOST_PRICE} ₽/сутки</b>`;
 
   return `
     <h2 class="sell-step-title">Продвижение товара</h2>
@@ -303,7 +530,7 @@ function step5() {
 
       <label class="sell-premium-card ${!state.wantPremium ? 'active' : ''}">
         <input type="radio" name="sfPremium" value="normal" ${!state.wantPremium ? 'checked' : ''}>
-        <div class="sell-premium-icon" style="background:#1f2a3c;">📦</div>
+        <div class="sell-premium-icon" style="background:#1f2937;">📦</div>
         <div class="sell-premium-info">
           <div class="sell-premium-title">Обычное размещение</div>
           <div class="sell-premium-desc">Бесплатно. Товар в общей ленте.</div>
@@ -313,12 +540,12 @@ function step5() {
     </div>
 
     ${state.wantPremium ? `
-      <div class="sell-autoboost">
-        <div class="sell-autoboost-info">
-          <div class="sell-autoboost-title">⏱ Авто-поднятие в топ</div>
-          <div class="sell-autoboost-desc">Каждые 24 часа товар автоматически возвращается в топ</div>
+      <div class="sell-auto-boost">
+        <div class="sell-auto-boost-info">
+          <div class="sell-auto-boost-title"><i class="fas fa-clock"></i> Авто-поднятие в топ</div>
+          <div class="sell-auto-boost-desc">Каждые 24 часа товар автоматически возвращается в топ</div>
         </div>
-        <div class="sell-autoboost-right">
+        <div class="sell-auto-boost-right">
           <div class="sell-premium-price">${boostLabel}</div>
           <label class="sell-switch">
             <input type="checkbox" id="sfAutoBoost" ${state.wantAutoBoost ? 'checked' : ''}>
@@ -330,32 +557,86 @@ function step5() {
 
     <div class="sell-hint" style="margin-top:16px;">
       ${PREMIUM_FREE
-        ? '🎉 <b>Пока сервис молодой — премиум бесплатный!</b> Воспользуйтесь, чтобы ваш товар увидели первым.'
+        ? '🎉 Пока сервис молодой — премиум бесплатный! Воспользуйтесь, чтобы ваш товар увидели первым.'
         : '💡 Премиум оплачивается один раз за публикацию. Авто-поднятие — раз в сутки.'}
     </div>
   `;
 }
 
-/* ---------- События ---------- */
-
+/* -------- События шагов -------- */
 function bindStepEvents() {
   if (state.step === 1) {
     document.getElementById('sfGame')?.addEventListener('change', (e) => {
-      state.game = e.target.value;
+      state.game = e.target.value || null;
       state.category = null;
+      state.categoryTitle = '';
+      state.transferType = isUcCategory() ? 'id' : 'full';
       renderStep();
     });
-    document.getElementById('sfCategory')?.addEventListener('change', (e) => { state.category = e.target.value; });
+
+    document.getElementById('sfCategory')?.addEventListener('change', (e) => {
+      state.category = e.target.value || null;
+      const sel = e.target;
+      state.categoryTitle = sel.options[sel.selectedIndex]?.text || '';
+      state.transferType = isUcCategory() ? 'id' : 'full';
+      state.ucAmount = null;
+      state.customUc = '';
+      renderStep();
+    });
 
     document.querySelectorAll('input[name="sfTransfer"]').forEach(el => {
       el.addEventListener('change', (e) => {
         state.transferType = e.target.value;
         document.querySelectorAll('.sell-radio').forEach(r => r.classList.remove('active'));
-        e.target.closest('.sell-radio').classList.add('active');
+        e.target.closest('.sell-radio')?.classList.add('active');
       });
     });
-    document.getElementById('sfTitle')?.addEventListener('input', (e) => { state.title = e.target.value; });
-    document.getElementById('sfDescription')?.addEventListener('input', (e) => { state.description = e.target.value; });
+
+    // Чипы UC
+    document.getElementById('sfUcChips')?.addEventListener('click', (e) => {
+      const btn = e.target.closest('.uc-chip');
+      if (!btn) return;
+      const val = btn.dataset.uc;
+      state.ucAmount = val === 'other' ? 'other' : Number(val);
+      const wrap = document.getElementById('sfCustomUcWrap');
+      if (wrap) wrap.style.display = val === 'other' ? '' : 'none';
+      document.querySelectorAll('#sfUcChips .uc-chip').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+
+      // Автоподстановка названия, если пользователь его ещё не менял вручную
+      if (state.autoTitle || !state.title.trim()) {
+        const currentGame = gamesList.find(g => g.id === state.game);
+        const amount = val === 'other' ? (state.customUc || '') : val;
+        const titleInput = document.getElementById('sfTitle');
+        if (titleInput && amount) {
+          state.title = `${currentGame?.name || 'Игра'} ${amount} UC`;
+          state.autoTitle = true;
+          titleInput.value = state.title;
+        }
+      }
+    });
+
+    document.getElementById('sfCustomUc')?.addEventListener('input', (e) => {
+      state.customUc = e.target.value;
+      if (state.autoTitle || !state.title.trim()) {
+        const currentGame = gamesList.find(g => g.id === state.game);
+        const titleInput = document.getElementById('sfTitle');
+        if (titleInput && state.customUc) {
+          state.title = `${currentGame?.name || 'Игра'} ${state.customUc} UC`;
+          state.autoTitle = true;
+          titleInput.value = state.title;
+        }
+      }
+    });
+
+    document.getElementById('sfTitle')?.addEventListener('input', (e) => {
+      state.title = e.target.value;
+      state.autoTitle = false;
+    });
+
+    document.getElementById('sfDescription')?.addEventListener('input', (e) => {
+      state.description = e.target.value;
+    });
   }
 
   if (state.step === 2) {
@@ -365,21 +646,34 @@ function bindStepEvents() {
       state.images.push(...files.slice(0, free));
       renderStep();
     });
+
     document.querySelectorAll('.sell-photo-remove').forEach(btn => {
       btn.onclick = () => { state.images.splice(Number(btn.dataset.idx), 1); renderStep(); };
     });
   }
 
   if (state.step === 3) {
-    document.getElementById('sfPrice')?.addEventListener('input', (e) => {
-      state.price = Number(e.target.value) || 0;
-      const income = Math.max(0, Math.floor(state.price * (1 - COMMISSION_RATE)));
-      const incomeEl = document.querySelector('.sell-income');
-      if (incomeEl) incomeEl.textContent = income + ' ₽';
+    const priceEl = document.getElementById('sfPrice');
+    const incomeEl = document.getElementById('sfIncome');
+    const rate = getCommissionRate();
+
+    priceEl?.addEventListener('input', (e) => {
+      const val = Number(e.target.value) || 0;
+      state.price = val;
+      const inc = val > 0 ? Math.max(0, Math.floor(val * (1 - rate))) : 0;
+      if (incomeEl) incomeEl.value = inc || '';
+    });
+
+    incomeEl?.addEventListener('input', (e) => {
+      const inc = Number(e.target.value) || 0;
+      const val = inc > 0 ? Math.ceil(inc / (1 - rate)) : 0;
+      state.price = val;
+      if (priceEl) priceEl.value = val || '';
     });
   }
 
   if (state.step === 4) {
+    document.getElementById('sfKeys')?.addEventListener('input', (e) => { state.keys = e.target.value; });
     document.getElementById('sfLogin')?.addEventListener('input', (e) => { state.login = e.target.value; });
     document.getElementById('sfPassword')?.addEventListener('input', (e) => { state.password = e.target.value; });
     document.getElementById('sfAccountId')?.addEventListener('input', (e) => { state.accountId = e.target.value; });
@@ -388,6 +682,7 @@ function bindStepEvents() {
     document.getElementById('sfTogglePass')?.addEventListener('click', () => {
       const p = document.getElementById('sfPassword');
       const i = document.querySelector('#sfTogglePass i');
+      if (!p || !i) return;
       if (p.type === 'password') { p.type = 'text'; i.className = 'fas fa-eye-slash'; }
       else { p.type = 'password'; i.className = 'fas fa-eye'; }
     });
@@ -407,13 +702,20 @@ function bindStepEvents() {
   }
 }
 
-/* ---------- Навигация ---------- */
-
+/* -------- Навигация -------- */
 function validateStep() {
   if (state.step === 1) {
-    if (!state.game)         return 'Выберите игру';
-    if (!state.category)     return 'Выберите категорию';
+    if (!state.game) return 'Выберите игру';
+    if (!state.category) return 'Выберите категорию';
     if (!state.title.trim()) return 'Введите название';
+    if (isUcCategory()) {
+      if (!state.transferType) return 'Выберите способ передачи';
+      if (state.ucAmount === 'other') {
+        if (!Number(state.customUc)) return 'Укажите количество UC';
+      } else if (!state.ucAmount) {
+        return 'Выберите количество UC';
+      }
+    }
     return null;
   }
   if (state.step === 2) {
@@ -423,6 +725,9 @@ function validateStep() {
   if (state.step === 3) {
     if (!state.price || state.price < MIN_PRICE) return `Минимальная цена — ${MIN_PRICE} ₽`;
     return null;
+  }
+  if (state.step === 4 && isAccountCategory()) {
+    if (!state.login.trim() || !state.password.trim()) return 'Заполните логин и пароль';
   }
   return null;
 }
@@ -437,38 +742,48 @@ function prevStep() {
   if (state.step > 1) { state.step--; render(); }
 }
 
-/* ---------- Публикация ---------- */
-
+/* -------- Публикация -------- */
 async function publish() {
-const isAccount = state.category === 1 || state.category === 'accounts' || (state.categoryTitle && state.categoryTitle.toLowerCase().includes('аккаунт'));
+  const uc = isUcCategory();
+  const acc = isAccountCategory() || state.category === 'accounts';
 
-if (isAccount) {
-    if (!state.login.trim() || !state.password.trim()) {
-        return showToast('Заполните логин и пароль', 'error');
-    }
-}
+  if (acc && (!state.login.trim() || !state.password.trim())) {
+    return showToast('Заполните логин и пароль', 'error');
+  }
 
   const fd = new FormData();
-  fd.append('title', state.title);
+  let finalTitle = state.title.trim();
+
+  if (uc) {
+    const amount = getUcValue();
+    if (!finalTitle.toLowerCase().includes(String(amount))) {
+      finalTitle = `${finalTitle} ${amount} UC`;
+    }
+  }
+
+  fd.append('title', finalTitle);
   fd.append('description', state.description);
   fd.append('price', state.price);
   fd.append('game', state.game);
-let catText = 'accounts'; // по умолчанию
-if (state.categoryTitle) {
+  fd.append('category_title', state.categoryTitle || '');
+
+  let catText = acc ? 'accounts' : (uc ? 'items' : 'services');
+  if (state.categoryTitle) {
     const t = state.categoryTitle.toLowerCase();
     if (t.includes('аккаунт')) catText = 'accounts';
-    else if (t.includes('uc') || t.includes('валют') || t.includes('монет')) catText = 'items';
-    else catText = 'services'; // услуги, бусты и т.д.
-}
-fd.append('category', catText);
+    else if (t.includes('uc') || t.includes('валют') || t.includes('донат')) catText = 'items';
+    else catText = 'services';
+  }
+  fd.append('category', catText);
   fd.append('transfer_type', state.transferType);
+  fd.append('uc_amount', uc ? getUcValue() : '');
+  fd.append('keys', state.keys || '');
   fd.append('login', state.login);
   fd.append('password', state.password);
-  fd.append('account_id', state.accountId);  
-fd.append('comment', state.comment);
+  fd.append('account_id', state.accountId);
+  fd.append('comment', state.comment);
   fd.append('is_premium', state.wantPremium ? 'true' : 'false');
   fd.append('auto_boost', state.wantAutoBoost ? 'true' : 'false');
-
   state.images.forEach(f => fd.append('images', f));
 
   try {
@@ -477,7 +792,6 @@ fd.append('comment', state.comment);
       headers: { Authorization: `Bearer ${getToken()}` },
       body: fd
     });
-    
     const data = await res.json();
     if (!res.ok) throw new Error(data.error || 'Ошибка публикации');
 
@@ -485,47 +799,37 @@ fd.append('comment', state.comment);
     closeSellModal();
     setTimeout(() => location.reload(), 800);
   } catch (err) {
-    alert('ОШИБКА: ' + err.message); // <-- ВЫВЕДЕТ ОШИБКУ НА ЭКРАН
+    alert('ОШИБКА: ' + err.message);
     showToast(err.message, 'error');
   }
 }
 
-	
+/* -------- Загрузка данных для edit.html -------- */
 async function loadEditData() {
-    if (!isEditMode) return;
-    try {
-        const res = await fetch(`/api/products/${editId}`);
-        if (!res.ok) throw new Error('Ошибка загрузки');
-        const data = await res.json();
-        
-        // Записываем в state
-        state.title = data.title || '';
-        state.description = data.description || '';
-        state.price = data.price || '';
-        state.game = data.game || '';
-        state.category = data.category || '';
-        state.transferType = data.transfer_type || 'full';
-        state.login = data.login || '';
-        state.password = data.password || ''; 
-        state.accountId = data.account_id || '';
-        state.comment = data.comment || '';
-        
-        // Перерисовываем форму
-        if (typeof render === 'function') render();
+  const editId = new URLSearchParams(location.search).get('edit');
+  if (!editId) return;
+  try {
+    const res = await fetch(`/api/products/${editId}`);
+    if (!res.ok) throw new Error('Ошибка загрузки');
+    const data = await res.json();
 
-        // ПРИНУДИТЕЛЬНО заполняем инпуты (если они есть на странице)
-        setTimeout(() => {
-            const inputs = document.querySelectorAll('input, textarea');
-            inputs.forEach(input => {
-                const name = input.name || input.id;
-                if (state[name] !== undefined) {
-                    input.value = state[name];
-                }
-            });
-        }, 100);
+    state.title = data.title || '';
+    state.description = data.description || '';
+    state.price = data.price || '';
+    state.game = data.game || '';
+    state.category = data.category || '';
+    state.categoryTitle = data.category_title || data.categoryTitle || '';
+    state.transferType = data.transfer_type || (isUcCategory() ? 'id' : 'full');
+    state.login = data.login || '';
+    state.password = data.password || '';
+    state.accountId = data.account_id || '';
+    state.comment = data.comment || '';
+    state.keys = data.keys || '';
+    if (data.uc_amount) state.ucAmount = Number(data.uc_amount);
 
-    } catch (e) {
-        console.error('Ошибка загрузки:', e);
-    }
+    if (typeof render === 'function') render();
+  } catch (e) {
+    console.error('Ошибка загрузки:', e);
+  }
 }
-
+loadEditData();
