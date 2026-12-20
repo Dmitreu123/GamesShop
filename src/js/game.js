@@ -7,6 +7,7 @@ const gameId = urlParams.get('id');
 if (!gameId) window.location.href = '/';
 
 let currentCategory = 'all';
+let currentCategoryTitle = 'Все товары';
 let allProducts = [];
 let currentSort = 'default';
 let sortAsc = true;
@@ -24,7 +25,6 @@ const state = {
 
 const UC_PRESETS = [10, 60, 120, 180, 325, 385, 660, 985, 1800, 3850, 8100, 16200];
 
-// --- Хелперы для полей товара ---
 function getPrice(p) {
     return Number(p.price ?? p.cost ?? 0) || 0;
 }
@@ -60,14 +60,19 @@ function extractUc(p) {
 function getDeliveryTypes(p) {
     const t = String(p.title || '').toLowerCase();
     const types = [];
-    if (t.includes('по id') || t.includes('id игрока') || t.includes('без входа') || t.includes('до 60') || t.includes('по id ')) types.push('id');
+    if (t.includes('по id') || t.includes('id игрока') || t.includes('без входа')) types.push('id');
     if (t.includes('промокод') || t.includes('подарочн')) types.push('promo');
-    if (t.includes('вход') || t.includes('аккаунт') || t.includes('буст') || t.includes('сопровожд')) types.push('account');
-    if (!types.length) types.push('id'); // по умолчанию считаем выдачу по ID
+    if (t.includes('вход') || t.includes('аккаунт')) types.push('account');
+    if (!types.length) types.push('id');
     return types;
 }
 
-// --- Рендер категорий ---
+function isUcCategory() {
+    const key = String(currentCategory || '').toLowerCase();
+    const title = String(currentCategoryTitle || '').toLowerCase();
+    return key === 'items' || key === 'uc' || title.includes('uc') || title.includes('валют');
+}
+
 async function loadGameData() {
     try {
         const res = await fetch(`/api/games/${gameId}/categories`);
@@ -85,16 +90,17 @@ async function loadGameData() {
             const catContainer = document.getElementById('gameCategories');
             const categories = data.categories || [];
 
-            let html = `<button class="gs-segment active" onclick="filterCategory('all', this)">Все товары</button>`;
+            let html = `<button class="gs-segment active" data-cat="all" data-title="Все товары" onclick="filterCategory('all', this)">Все товары</button>`;
             categories.forEach(cat => {
-                let catKey = 'services';
-                const t = cat.title.toLowerCase();
+                const title = cat.title || '';
+                const t = title.toLowerCase();
+                let catKey = t;
                 if (t.includes('аккаунт')) catKey = 'accounts';
-                else if (t.includes('uc') || t.includes('валют') || t.includes('валюта') || t.includes('монет') || t.includes('item')) catKey = 'items';
+                else if (t.includes('uc') || t.includes('валют') || t.includes('монет') || t.includes('item')) catKey = 'items';
                 else if (t.includes('буст')) catKey = 'boosts';
                 else if (t.includes('услуг') || t.includes('ключ')) catKey = 'services';
 
-                html += `<button class="gs-segment" onclick="filterCategory('${catKey}', this)" data-title="${escapeHTML(cat.title.toLowerCase())}">${escapeHTML(cat.title)}</button>`;
+                html += `<button class="gs-segment" data-cat="${escapeHTML(catKey)}" data-title="${escapeHTML(title)}" onclick="filterCategory('${escapeHTML(catKey)}', this)">${escapeHTML(title)}</button>`;
             });
             catContainer.innerHTML = html;
         }
@@ -103,7 +109,6 @@ async function loadGameData() {
     }
 }
 
-// --- Загрузка товаров ---
 async function loadProducts() {
     const grid = document.getElementById('gameProductsGrid');
     try {
@@ -116,60 +121,66 @@ async function loadProducts() {
     }
 }
 
-// --- Фильтрация + сортировка ---
-function getFilteredProducts() {
-    const activeTab = document.querySelector('#gameCategories .gs-segment.active');
-    const activeTitle = activeTab ? (activeTab.dataset.title || '') : '';
+function matchesCategory(p, catKey, catTitle) {
+    if (catKey === 'all') return true;
 
+    const fields = [
+        p.category, p.category_title, p.categoryTitle,
+        p.category_name, p.categoryName,
+        p.category_id, p.categoryId, p.type
+    ].filter(v => v !== undefined && v !== null).map(v => String(v).toLowerCase().trim());
+
+    const key = String(catKey || '').toLowerCase();
+    const title = String(catTitle || '').toLowerCase();
+
+    const aliases = {
+        items: ['items', 'item', 'uc', 'currency', 'валюта', 'донат'],
+        accounts: ['accounts', 'account', 'аккаунт', 'аккаунты'],
+        boosts: ['boosts', 'boost', 'буст', 'бусты'],
+        services: ['services', 'service', 'услуги', 'услуга']
+    };
+
+    const targets = new Set();
+    if (aliases[key]) aliases[key].forEach(x => targets.add(x));
+    else targets.add(key);
+    if (title) targets.add(title);
+
+    return fields.some(f => Array.from(targets).some(t => f === t || f.includes(t)));
+}
+
+function getFilteredProducts() {
     let list = allProducts.slice();
 
-    // Категория
     if (currentCategory !== 'all') {
-        list = list.filter(p => {
-            const pc = String(p.category ?? '').toLowerCase();
-            const pt = String(p.category_title ?? p.categoryTitle ?? '').toLowerCase();
-            return pc === String(currentCategory).toLowerCase()
-                || pt === String(currentCategory).toLowerCase()
-                || (activeTitle && (pc === activeTitle || pt === activeTitle))
-                || (currentCategory === 'items' && (pc.includes('uc') || pc.includes('валют') || pt.includes('uc') || pt.includes('валют')))
-                || (currentCategory === 'accounts' && (pc.includes('аккаунт') || pt.includes('аккаунт')));
-        });
+        list = list.filter(p => matchesCategory(p, currentCategory, currentCategoryTitle));
     }
 
-    // Поиск
     const q = state.search.trim().toLowerCase();
-    if (q) {
-        list = list.filter(p => String(p.title || '').toLowerCase().includes(q));
+    if (q) list = list.filter(p => String(p.title || '').toLowerCase().includes(q));
+
+    // Кастомные фильтры — ТОЛЬКО для UC
+    if (isUcCategory()) {
+        if (state.delivery.size > 0) {
+            list = list.filter(p => getDeliveryTypes(p).some(t => state.delivery.has(t)));
+        }
+        if (state.uc.size > 0) {
+            list = list.filter(p => {
+                const amount = extractUc(p);
+                if (state.uc.has('other') && !UC_PRESETS.includes(amount)) return true;
+                return state.uc.has(amount);
+            });
+        }
     }
 
-    // Способ получения
-    if (state.delivery.size > 0) {
-        list = list.filter(p => {
-            const types = getDeliveryTypes(p);
-            return types.some(t => state.delivery.has(t));
-        });
-    }
-
-    // Количество UC
-    if (state.uc.size > 0) {
-        list = list.filter(p => {
-            const amount = extractUc(p);
-            return state.uc.has(amount);
-        });
-    }
-
-    // Цена
     const from = state.priceFrom !== '' ? Number(state.priceFrom) : null;
     const to = state.priceTo !== '' ? Number(state.priceTo) : null;
     if (from !== null && !isNaN(from)) list = list.filter(p => getPrice(p) >= from);
     if (to !== null && !isNaN(to)) list = list.filter(p => getPrice(p) <= to);
 
-    // Тумблеры
     if (state.discount) list = list.filter(p => getDiscountPercent(p) > 0);
     if (state.reviews) list = list.filter(p => getReviewsCount(p) > 0);
     if (state.auto) list = list.filter(p => isAutoDelivery(p));
 
-    // Сортировка
     if (currentSort === 'price') {
         list.sort((a, b) => sortAsc ? getPrice(a) - getPrice(b) : getPrice(b) - getPrice(a));
     } else if (currentSort === 'discount') {
@@ -179,6 +190,14 @@ function getFilteredProducts() {
     }
 
     return list;
+}
+
+function pluralProducts(n) {
+    const mod10 = n % 10;
+    const mod100 = n % 100;
+    if (mod10 === 1 && mod100 !== 11) return 'товар';
+    if ([2,3,4].includes(mod10) && ![12,13,14].includes(mod100)) return 'товара';
+    return 'товаров';
 }
 
 function applyFiltersAndRender() {
@@ -209,7 +228,7 @@ function applyFiltersAndRender() {
                     ${auto ? `<span style="position:absolute; top:8px; right:8px; background:linear-gradient(135deg,#a855f7,#ec4899); color:#fff; font-size:11px; font-weight:700; padding:4px 8px; border-radius:8px;"><i class="fas fa-bolt"></i> Автовыдача</span>` : ''}
                 </div>
                 <div class="product-title">${escapeHTML(p.title)}</div>
-                <div class="product-price" style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+                <div class="product-price" style="display:flex; align-items: center; gap:6px; flex-wrap:wrap;">
                     <span class="price-value" style="color:#10b981; font-weight:800;">${formatPrice(price)}</span>
                     ${discount > 0 ? `<span style="background:#059669; color:#fff; font-size:11px; font-weight:700; padding:2px 6px; border-radius:6px;">-${discount}%</span>` : ''}
                 </div>
@@ -219,25 +238,31 @@ function applyFiltersAndRender() {
     }).join('');
 }
 
-function pluralProducts(n) {
-    const mod10 = n % 10;
-    const mod100 = n % 100;
-    if (mod10 === 1 && mod100 !== 11) return 'товар';
-    if ([2,3,4].includes(mod10) && ![12,13,14].includes(mod100)) return 'товара';
-    return 'товаров';
-}
-
-// --- Категории ---
 window.filterCategory = (catId, btn) => {
     currentCategory = catId;
+    currentCategoryTitle = btn.dataset.title || btn.textContent.trim();
     document.querySelectorAll('#gameCategories .gs-segment').forEach(b => b.classList.remove('active'));
     btn.classList.add('active');
+    updateSheetSections();
     applyFiltersAndRender();
 };
 
-// --- Инициализация UI управления ---
+function renderUcChips() {
+    const container = document.getElementById('gsUcChips');
+    container.innerHTML = UC_PRESETS.map(amount =>
+        `<button type="button" class="gs-chip ${state.uc.has(amount) ? 'active' : ''}" data-uc="${amount}">${amount} UC</button>`
+    ).join('') + `<button type="button" class="gs-chip ${state.uc.has('other') ? 'active' : ''}" data-uc="other">Другое</button>`;
+}
+
+function updateSheetSections() {
+    const uc = isUcCategory();
+    document.getElementById('gsUcBlock').classList.toggle('hidden', !uc);
+    document.getElementById('gsSheetTitle').textContent = uc ? `UC · Фильтры` : 'Фильтры';
+}
+
 function updateFilterBadge() {
-    let count = state.delivery.size + state.uc.size;
+    let count = 0;
+    if (isUcCategory()) count += state.delivery.size + state.uc.size;
     if (state.priceFrom !== '') count++;
     if (state.priceTo !== '') count++;
     if (state.discount) count++;
@@ -256,27 +281,23 @@ function updateFilterBadge() {
     }
 }
 
-function renderUcChips() {
-    const container = document.getElementById('gsUcChips');
-    container.innerHTML = UC_PRESETS.map(amount =>
-        `<button type="button" class="gs-chip ${state.uc.has(amount) ? 'active' : ''}" data-uc="${amount}">${amount} UC</button>`
-    ).join('') + `<button type="button" class="gs-chip ${state.uc.has('other') ? 'active' : ''}" data-uc="other">Другое</button>`;
+function updateApplyButtonLabel() {
+    const applyBtn = document.getElementById('gsApplyFilters');
+    const count = getFilteredProducts().length;
+    applyBtn.textContent = `Показать ${count} ${pluralProducts(count)}`;
 }
 
 function initControls() {
-    // Поиск
     document.getElementById('gsSearch').addEventListener('input', (e) => {
         state.search = e.target.value;
         applyFiltersAndRender();
     });
 
-    // Сортировка
     document.querySelectorAll('.gs-sort-pill').forEach(btn => {
         btn.addEventListener('click', () => {
             const sort = btn.dataset.sort;
-            if (sort === 'price' && currentSort === 'price') {
-                sortAsc = !sortAsc;
-            } else {
+            if (sort === 'price' && currentSort === 'price') sortAsc = !sortAsc;
+            else {
                 currentSort = sort;
                 if (sort === 'price') sortAsc = true;
             }
@@ -294,7 +315,6 @@ function initControls() {
         });
     });
 
-    // Шторка
     const overlay = document.getElementById('gsSheetOverlay');
     const sheet = document.getElementById('gsSheet');
     const openBtn = document.getElementById('gsOpenFilters');
@@ -303,11 +323,12 @@ function initControls() {
     const applyBtn = document.getElementById('gsApplyFilters');
 
     const openSheet = () => {
+        updateSheetSections();
+        renderUcChips();
+        updateApplyButtonLabel();
         overlay.classList.add('open');
         sheet.classList.add('open');
         document.body.style.overflow = 'hidden';
-        renderUcChips();
-        updateApplyButtonLabel();
     };
     const closeSheet = () => {
         overlay.classList.remove('open');
@@ -319,26 +340,25 @@ function initControls() {
     closeBtn.addEventListener('click', closeSheet);
     overlay.addEventListener('click', closeSheet);
 
-    // Тумблеры способов получения
     document.querySelectorAll('.gs-option-row[data-delivery]').forEach(row => {
         row.addEventListener('click', () => {
             const key = row.dataset.delivery;
             if (state.delivery.has(key)) state.delivery.delete(key);
             else state.delivery.add(key);
             row.classList.toggle('checked');
+            updateApplyButtonLabel();
         });
     });
 
-    // Тумблеры доп фильтров
     document.querySelectorAll('.gs-option-row[data-toggle]').forEach(row => {
         row.addEventListener('click', () => {
             const key = row.dataset.toggle;
             state[key] = !state[key];
             row.classList.toggle('checked', state[key]);
+            updateApplyButtonLabel();
         });
     });
 
-    // Чипы UC
     document.getElementById('gsUcChips').addEventListener('click', (e) => {
         const chip = e.target.closest('.gs-chip');
         if (!chip) return;
@@ -347,17 +367,18 @@ function initControls() {
         if (state.uc.has(key)) state.uc.delete(key);
         else state.uc.add(key);
         chip.classList.toggle('active');
+        updateApplyButtonLabel();
     });
 
-    // Цена
     document.getElementById('gsPriceFrom').addEventListener('input', (e) => {
         state.priceFrom = e.target.value;
+        updateApplyButtonLabel();
     });
     document.getElementById('gsPriceTo').addEventListener('input', (e) => {
         state.priceTo = e.target.value;
+        updateApplyButtonLabel();
     });
 
-    // Сброс
     resetBtn.addEventListener('click', () => {
         state.search = '';
         state.delivery.clear();
@@ -372,24 +393,16 @@ function initControls() {
         document.getElementById('gsPriceFrom').value = '';
         document.getElementById('gsPriceTo').value = '';
         document.querySelectorAll('.gs-option-row').forEach(r => r.classList.remove('checked'));
+        document.querySelectorAll('.gs-chips .gs-chip').forEach(c => c.classList.remove('active'));
         renderUcChips();
         updateApplyButtonLabel();
     });
 
-    // Применить
     applyBtn.addEventListener('click', () => {
         updateFilterBadge();
         applyFiltersAndRender();
         closeSheet();
     });
-
-    function updateApplyButtonLabel() {
-        const count = getFilteredProducts().length;
-        applyBtn.textContent = `Показать ${count} ${pluralProducts(count)}`;
-    }
-
-    // Обновляем счетчик при кликах в шторке
-    sheet.addEventListener('click', () => setTimeout(updateApplyButtonLabel, 0));
 }
 
 initControls();
