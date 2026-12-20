@@ -223,10 +223,7 @@ function step1() {
   ).join('');
 
   const currentGame = gamesList.find(g => g.id === state.game);
-  const categoryOptions = currentGame?.categories?.map(c =>
-    `<option value="${c.id}" ${state.category === c.id ? 'selected' : ''}>${escapeHTML(c.title || c.name || 'Категория')}</option>`
-  ).join('');
-
+  
   const uc = isUcCategory();
   const acc = isAccountCategory();
 
@@ -324,13 +321,7 @@ function step1() {
       ${gameOptions}
     </select>
 
-    ${currentGame ? `
-      <label class="sell-label" style="margin-top:14px;">Категория</label>
-      <select id="sfCategory" class="sell-input">
-        <option value="">— Выберите категорию —</option>
-        ${categoryOptions}
-      </select>
-    ` : ''}
+    
 
     ${transferHtml}
 
@@ -568,22 +559,10 @@ function bindStepEvents() {
   if (state.step === 1) {
     document.getElementById('sfGame')?.addEventListener('change', (e) => {
       state.game = e.target.value || null;
-      state.category = null;
-      state.categoryTitle = '';
-      state.transferType = isUcCategory() ? 'id' : 'full';
       renderStep();
     });
 
-    document.getElementById('sfCategory')?.addEventListener('change', (e) => {
-      state.category = e.target.value || null;
-      const sel = e.target;
-      state.categoryTitle = sel.options[sel.selectedIndex]?.text || '';
-      state.transferType = isUcCategory() ? 'id' : 'full';
-      state.ucAmount = null;
-      state.customUc = '';
-      renderStep();
-    });
-
+    
     document.querySelectorAll('input[name="sfTransfer"]').forEach(el => {
       el.addEventListener('change', (e) => {
         state.transferType = e.target.value;
@@ -706,7 +685,7 @@ function bindStepEvents() {
 function validateStep() {
   if (state.step === 1) {
     if (!state.game) return 'Выберите игру';
-    if (!state.category) return 'Выберите категорию';
+    if (!state.category && !state.categoryTitle) return 'Выберите категорию';
     if (!state.title.trim()) return 'Введите название';
     if (isUcCategory()) {
       if (!state.transferType) return 'Выберите способ передачи';
