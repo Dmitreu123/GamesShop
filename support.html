@@ -17,7 +17,7 @@
             padding: 8px 14px 74px; box-sizing: border-box; display: flex; flex-direction: column; overflow: hidden;
         }
         .support-top-line { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 4px 0 10px; flex-shrink: 0; }
-        .support-top-line h2 { margin: 0; font-size: 21px; color: #fff; display: flex; align-items: center; gap: 8px; }
+        .support-top-line h2 { margin: 0; font-size: 21px; color: #fff; display: flex; align-items: center; gap: 8px; white-space: nowrap; }
         .support-tickets-btn {
             display: inline-flex; align-items: center; gap: 6px; padding: 8px 12px;
             background: #141a1e; border: 1px solid #263238; border-radius: 12px; color: #00e5ff;
@@ -28,15 +28,36 @@
             margin-bottom: 0 !important; background: #1e1e1e; border-radius: 14px; border: 1px solid #2a2a2a;
             display: flex !important; flex-direction: column !important; overflow: hidden !important;
         }
-        .chat-header { flex: 0 0 auto; padding: 12px 15px; background: #2a2a2a; border-bottom: 1px solid #333; display: flex; align-items: center; gap: 10px; }
-        .chat-robot { width: 40px; height: 40px; background: #2196f3; border-radius: 50%; display: flex; align-items: center; justify-content: center; color: #fff; font-size: 20px; flex-shrink: 0; }
+        .chat-header {
+            flex: 0 0 auto; padding: 12px 14px; background: #242a30; border-bottom: 1px solid #333;
+            display: flex; align-items: center; gap: 10px;
+        }
+        .chat-robot {
+            width: 40px; height: 40px; background: #2196f3; border-radius: 50%;
+            display: flex; align-items: center; justify-content: center; color: #fff; font-size: 19px; flex-shrink: 0;
+        }
         .chat-header-info { flex: 1; min-width: 0; }
-        .chat-service-name { color: #fff; font-weight: bold; font-size: 15px; }
+        .chat-service-name { color: #fff; font-weight: 700; font-size: 15px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
         .chat-service-status { color: #4caf50; font-size: 12px; margin-top: 2px; }
-        .chat-ticket-info { color: #8b98a5; font-size: 11px; text-align: right; white-space: nowrap; }
-        .ticket-status { padding: 2px 6px; border-radius: 6px; font-size: 10px; font-weight: 700; }
-        .ticket-status.status-open { background: rgba(33,150,243,0.18); color: #60a5fa; }
-        .ticket-status.status-progress { background: rgba(245,158,11,0.18); color: #fbbf24; }
+
+        /* Отдельная ровная полоска с номером и статусом обращения */
+        .chat-ticket-info {
+            flex: 0 0 auto;
+            display: flex !important;
+            align-items: center !important;
+            justify-content: space-between !important;
+            gap: 10px;
+            padding: 8px 14px !important;
+            background: #191f24 !important;
+            border-bottom: 1px solid #2a333a !important;
+            color: #9aa7b4 !important;
+            font-size: 12.5px !important;
+            white-space: nowrap !important;
+            text-align: left !important;
+        }
+        .ticket-status { padding: 3px 8px; border-radius: 7px; font-size: 11px; font-weight: 700; }
+        .ticket-status.status-open { background: rgba(33,150,243,0.2); color: #60a5fa; }
+        .ticket-status.status-progress { background: rgba(245,158,11,0.2); color: #fbbf24; }
         .ticket-status.status-closed { background: rgba(107,114,128,0.25); color: #9ca3af; }
 
         .chat-messages {
@@ -63,7 +84,6 @@
         }
         footer { display: none !important; }
 
-        /* Модалка "Мои обращения" */
         .tickets-modal-overlay {
             position: fixed; inset: 0; background: rgba(0,0,0,0.75); backdrop-filter: blur(4px);
             z-index: 9999; display: none; align-items: flex-end; justify-content: center; padding: 0;
@@ -116,8 +136,9 @@
                     <div class="chat-service-name">Служба поддержки</div>
                     <div class="chat-service-status">● Онлайн</div>
                 </div>
-                <div id="chatTicketInfo" class="chat-ticket-info">Обращение #----</div>
             </div>
+
+            <div id="chatTicketInfo" class="chat-ticket-info">Обращение #----</div>
 
             <div class="chat-messages" id="supportMessages">
                 <div style="text-align: center; color: #888; margin-top: 20px;">Загрузка сообщений...</div>
