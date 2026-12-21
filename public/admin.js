@@ -194,13 +194,16 @@ window.openSupportChat = async (id) => {
 
 
 function adminAvatarHtml(avatar, username, isStaff) {
-  const safe = escapeHTML(username || 'U');
-  const initial = safe.trim().charAt(0).toUpperCase() || 'U';
-  const bg = isStaff ? '#0ea5e9' : '#7c3aed';
+  const initial = escapeHTML((username || 'U').trim().charAt(0).toUpperCase() || 'U');
+  const bg = isStaff ? '#2196f3' : '#7c3aed';
+  const fallback = '<div style="width:32px;height:32px;border-radius:50%;background:' + bg + ';color:#fff;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;flex-shrink:0;">' + initial + '</div>';
   if (avatar && String(avatar).trim()) {
-    return '<img src="' + escapeHTML(avatar) + '" style="width:30px;height:30px;border-radius:50%;object-fit:cover;flex-shrink:0;border:1px solid #333;" onerror="this.outerHTML=\'<div style=\"width:30px;height:30px;border-radius:50%;background:' + bg + ';color:#fff;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;flex-shrink:0;\">' + initial + '</div>\'">';
+    return '<div style="width:32px;height:32px;border-radius:50%;overflow:hidden;flex-shrink:0;border:1px solid #333;background:' + bg + ';">' +
+      '<img src="' + escapeHTML(avatar) + '" style="width:100%;height:100%;object-fit:cover;display:block;" onerror="this.style.display=\'none\';this.nextElementSibling.style.display=\'flex\';">' +
+      '<div style="width:100%;height:100%;background:' + bg + ';color:#fff;display:none;align-items:center;justify-content:center;font-size:13px;font-weight:700;">' + initial + '</div>' +
+    '</div>';
   }
-  return '<div style="width:30px;height:30px;border-radius:50%;background:' + bg + ';color:#fff;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;flex-shrink:0;">' + initial + '</div>';
+  return fallback;
 }
 
 async function loadAdminMessages() {
@@ -231,7 +234,9 @@ async function loadAdminMessages() {
         '</div>';
       }).join('');
       box.scrollTop = box.scrollHeight;
-    } else { box.innerHTML = '<div style="color:#888;text-align:center">Нет сообщений</div>'; }
+    } else {
+      box.innerHTML = '<div style="color:#888;text-align:center">Нет сообщений</div>';
+    }
   } catch(e) { console.error(e); }
 }
 
