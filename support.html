@@ -17,8 +17,8 @@
         body {
             display: flex;
             flex-direction: column;
-            min-height: 100vh;
-            min-height: 100dvh;
+            height: 100vh;
+            height: 100dvh;
             overflow: hidden;
             background: #121212;
         }
@@ -26,12 +26,12 @@
             flex-shrink: 0;
         }
         .support-container {
-            flex: 1 1 auto;
+            flex: 1 1 0%;
             min-height: 0;
             width: 100%;
             max-width: 800px;
             margin: 0 auto;
-            padding: 10px 15px calc(78px + env(safe-area-inset-bottom, 0px));
+            padding: 8px 14px 74px;
             box-sizing: border-box;
             display: flex;
             flex-direction: column;
@@ -39,23 +39,24 @@
         }
         .support-container > h2 {
             flex-shrink: 0;
-            margin: 4px 0 12px !important;
-            font-size: 22px;
+            margin: 4px 0 10px !important;
+            font-size: 21px;
         }
         .chat-box {
-            flex: 1 1 auto;
-            min-height: 0;
+            flex: 1 1 0% !important;
+            min-height: 0 !important;
             height: auto !important;
+            max-height: none !important;
             margin-bottom: 0 !important;
             background: #1e1e1e;
             border-radius: 14px;
             border: 1px solid #2a2a2a;
-            display: flex;
-            flex-direction: column;
-            overflow: hidden;
+            display: flex !important;
+            flex-direction: column !important;
+            overflow: hidden !important;
         }
         .chat-header {
-            flex-shrink: 0;
+            flex: 0 0 auto;
             padding: 12px 15px;
             background: #2a2a2a;
             border-bottom: 1px solid #333;
@@ -64,18 +65,37 @@
             gap: 10px;
         }
         .chat-messages {
-            flex: 1 1 auto;
-            min-height: 0;
+            flex: 1 1 0% !important;
+            height: auto !important;
+            min-height: 0 !important;
+            max-height: none !important;
             padding: 15px;
-            overflow-y: auto;
+            overflow-y: auto !important;
             display: flex;
             flex-direction: column;
             gap: 10px;
             box-sizing: border-box;
         }
-        .msg { max-width: 82%; padding: 10px 14px; border-radius: 12px; font-size: 14px; line-height: 1.4; word-break: break-word; }
-        .msg.mine { align-self: flex-end; background: #2196f3; color: #fff; border-bottom-right-radius: 2px; }
-        .msg.theirs { align-self: flex-start; background: #2a2a2a; color: #fff; border-bottom-left-radius: 2px; }
+        .msg {
+            max-width: 82%;
+            padding: 10px 14px;
+            border-radius: 12px;
+            font-size: 14px;
+            line-height: 1.4;
+            word-break: break-word;
+        }
+        .msg.mine {
+            align-self: flex-end;
+            background: #2196f3;
+            color: #fff;
+            border-bottom-right-radius: 2px;
+        }
+        .msg.theirs {
+            align-self: flex-start;
+            background: #2a2a2a;
+            color: #fff;
+            border-bottom-left-radius: 2px;
+        }
         .chat-input-area {
             position: relative !important;
             bottom: auto !important;
@@ -90,13 +110,16 @@
             display: flex !important;
             align-items: center !important;
             gap: 10px !important;
-            z-index: 1 !important;
+            z-index: 5 !important;
+            flex: 0 0 auto !important;
             flex-shrink: 0 !important;
+            visibility: visible !important;
+            opacity: 1 !important;
             box-sizing: border-box !important;
         }
         .chat-input-area input {
-            flex: 1;
-            min-width: 0;
+            flex: 1 1 auto !important;
+            min-width: 0 !important;
             padding: 12px;
             border-radius: 10px;
             border: 1px solid #333;
@@ -120,7 +143,7 @@
             display: inline-flex;
             align-items: center;
             justify-content: center;
-            flex-shrink: 0;
+            flex-shrink: 0 !important;
         }
         footer {
             display: none !important;
