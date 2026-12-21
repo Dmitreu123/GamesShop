@@ -792,3 +792,7 @@ body.no-bottom-nav .bottom-nav {
   color: #00e5ff !important;
   box-shadow: 0 0 12px rgba(0,229,255,0.25) !important;
 }
+
+/* === SETTINGS FOOTER RAISE === */
+.profile-menu-panel.pm-clean { max-height: 82vh !important; }
+.pm-footer { padding: 12px 20px 14px !important; }

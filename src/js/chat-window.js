@@ -3,6 +3,7 @@
    ========================================================== */
 
 import './auth.js';
+import { openReviewModal } from './review-modal.js';
 import { io } from 'socket.io-client';
 import { getToken, getUser, isLoggedIn } from './auth.js';
 import { escapeHTML, formatPrice, showToast } from './utils.js';
@@ -214,8 +215,20 @@ function appendReviewButton() {
     btn.className = 'chat-review-btn';
     btn.innerHTML = '<i class="fas fa-star"></i> Оставить отзыв';
     btn.onclick = () => {
-        location.href = '/dashboard.html';
-    };
+    openReviewModal({
+      dealId: deal?.id,
+      product,
+      partner,
+      onSuccess: () => {
+        btn.disabled = true;
+        btn.innerHTML = '<i class="fas fa-check"></i> Отзыв оставлен';
+        btn.style.opacity = '0.7';
+        if (partner?.username) {
+          setTimeout(() => { location.href = '/reviews.html?user=' + encodeURIComponent(partner.username); }, 800);
+        }
+      }
+    });
+  };
     container.appendChild(btn);
     scrollBottom();
 }
