@@ -154,7 +154,7 @@ function renderDeal() {
                     <div style="color:#888;font-size:12px;">${deal.is_buyer ? 'Продавец' : 'Покупатель'}</div>
                     <div style="color:#fff;font-weight:bold;font-size:16px;">${escapeHTML(partner.username)}</div>
                 </div>
-                <a href="/chat.html?deal=${deal.id}" class="btn btn-primary" style="background:#7c3aed;color:#fff;text-decoration:none;padding:10px 20px;border-radius:10px;font-weight:bold;">
+                <a href="/chat.html?deal=${deal.id}" class="btn btn-primary" style="background:#7c3aed;color:#fff;text-decoration:none;" class="deal-chat-btn">
                     <i class="fas fa-comments"></i> Чат
                 </a>
             </div>
