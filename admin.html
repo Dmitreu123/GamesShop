@@ -33,6 +33,17 @@
     .sort { width: 200px; }
     a { color: #2196f3; text-decoration: none; }
   </style>
+<style id="admin-support-styles">
+.support-filters{display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap}
+.support-filter-pill{padding:8px 12px;border-radius:10px;background:#1b2329;border:1px solid #263238;color:#cbd5e1;font-size:13px;font-weight:600;cursor:pointer}
+.support-filter-pill.active{border-color:#00e5ff;color:#00e5ff;background:rgba(0,229,255,.1)}
+.ticket-status{padding:3px 8px;border-radius:7px;font-size:11px;font-weight:700;display:inline-block}
+.status-open{background:rgba(33,150,243,.2);color:#60a5fa}
+.status-progress{background:rgba(245,158,11,.2);color:#fbbf24}
+.status-closed{background:rgba(107,114,128,.25);color:#9ca3af}
+.support-status-btn{padding:6px 10px;border-radius:8px;background:#161d22;border:1px solid #263238;color:#cbd5e1;font-size:12px;font-weight:600;cursor:pointer}
+.support-status-btn.active{border-color:#00e5ff;color:#00e5ff;background:rgba(0,229,255,.12)}
+</style>
 </head>
 <body>
   <div class="header">
@@ -99,36 +110,41 @@
 
 <!-- ВКЛАДКА: ПОДДЕРЖКА -->
 <div id="tab-support" class="tab-content">
+  <div class="support-filters">
+    <button class="support-filter-pill active" data-status="all" onclick="setAdminSupportFilter('all')">Все</button>
+    <button class="support-filter-pill" data-status="open" onclick="setAdminSupportFilter('open')">Открытые / Новые</button>
+    <button class="support-filter-pill" data-status="in_progress" onclick="setAdminSupportFilter('in_progress')">В работе</button>
+    <button class="support-filter-pill" data-status="closed" onclick="setAdminSupportFilter('closed')">Закрытые</button>
+  </div>
   <table>
-    <thead>
-      <tr>
-        <th>ID</th>
-        <th>Пользователь</th>
-        <th>Последнее сообщение</th>
-        <th>Действие</th>
-      </tr>
-    </thead>
-    <tbody id="support-list">
-      <tr><td colspan="4" style="text-align:center;">Загрузка...</td></tr>
-    </tbody>
+    <thead><tr><th>Номер</th><th>Пользователь</th><th>Последнее сообщение</th><th>Статус</th><th>Действие</th></tr></thead>
+    <tbody id="support-list"><tr><td colspan="5" style="text-align:center;">Загрузка...</td></tr></tbody>
   </table>
 </div>
 
 <!-- МОДАЛЬНОЕ ОКНО ЧАТА -->
-<div id="supportModal" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.8); z-index:9999; justify-content:center; align-items:center;">
-  <div style="background:#1e1e1e; width:100%; max-width:500px; height:80vh; border-radius:12px; display:flex; flex-direction:column; overflow:hidden; border:1px solid #333;">
-    <div style="padding:15px; background:#2a2a2a; border-bottom:1px solid #333; display:flex; justify-content:space-between; align-items:center;">
-      <h3 id="supportUserName" style="margin:0; color:#fff; font-size:16px;">Пользователь</h3>
-      <button onclick="document.getElementById('supportModal').style.display='none'" style="background:none; border:none; color:#fff; font-size:20px; cursor:pointer;"><i class="fas fa-times"></i>✖</button>
+<div id="supportModal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.8);z-index:9999;justify-content:center;align-items:center">
+  <div style="background:#1e1e1e;width:100%;max-width:500px;height:80vh;border-radius:12px;display:flex;flex-direction:column;overflow:hidden;border:1px solid #333">
+    <div style="padding:15px;background:#2a2a2a;border-bottom:1px solid #333;display:flex;justify-content:space-between;align-items:center;gap:10px">
+      <div style="min-width:0">
+        <h3 id="supportUserName" style="margin:0;color:#fff;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">Пользователь</h3>
+        <div style="margin-top:6px"><span id="supportChatStatusBadge" class="ticket-status status-open">Открыто</span></div>
+      </div>
+      <button onclick="document.getElementById('supportModal').style.display='none'" style="background:none;border:none;color:#fff;font-size:20px;cursor:pointer"><i class="fas fa-times"></i></button>
     </div>
-    <div id="supportChatMessages" style="flex:1; padding:15px; overflow-y:auto; display:flex; flex-direction:column; gap:10px; background:#121212;"></div>
-    <div style="padding:10px; background:#2a2a2a; display:flex; gap:10px;">
-      <input type="text" id="adminSupportInput" placeholder="Ответить..." style="flex:1; padding:10px; border-radius:8px; border:none; background:#121212; color:#fff; outline:none;">
-      <button id="adminSupportSend" style="padding:10px 15px; background:#2196f3; color:#fff; border:none; border-radius:8px; cursor:pointer;">Отправить</button>
+    <div style="padding:8px 15px;background:#191f24;border-bottom:1px solid #2a333a;display:flex;gap:6px;flex-wrap:wrap">
+      <button class="support-status-btn" data-status="open" onclick="changeSupportStatus('open')">Открыто</button>
+      <button class="support-status-btn" data-status="in_progress" onclick="changeSupportStatus('in_progress')">В работе</button>
+      <button class="support-status-btn" data-status="closed" onclick="changeSupportStatus('closed')">Закрыть</button>
+    </div>
+    <div id="supportChatMessages" style="flex:1;padding:15px;overflow-y:auto;display:flex;flex-direction:column;gap:10px;background:#121212"></div>
+    <div style="padding:10px;background:#2a2a2a;display:flex;gap:10px">
+      <input type="text" id="adminSupportInput" placeholder="Ответить..." style="flex:1;padding:10px;border-radius:8px;border:none;background:#121212;color:#fff;outline:none">
+      <button id="adminSupportSend" style="padding:10px 15px;background:#2196f3;color:#fff;border:none;border-radius:8px;cursor:pointer">Отправить</button>
     </div>
   </div>
 </div>
 
-  <script src="/admin.js"></script>
+<script src="/admin.js"></script>
 </body>
 </html>

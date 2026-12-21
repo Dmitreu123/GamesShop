@@ -151,41 +151,43 @@ switchTab('stats');
 
 
 // === ЛОГИКА ПОДДЕРЖКИ ===
+let adminSupportFilter = 'all';
 let currentSupportChatId = null;
 let supportInterval = null;
+let supportNames = {};
 
 async function loadSupportChats() {
+  const tbody = document.getElementById('support-list');
   try {
-    const res = await fetch('/api/admin/support', { headers });
+    const st = adminSupportFilter || 'all';
+    const res = await fetch('/api/support/admin/chats?status=' + encodeURIComponent(st), { headers });
     const data = await res.json();
-    const tbody = document.getElementById('support-list');
-    
-    if (!data.chats || data.chats.length === 0) {
-      tbody.innerHTML = '<tr><td colspan="4" style="text-align:center;">Нет активных обращений</td></tr>';
-      return;
-    }
-
-    tbody.innerHTML = data.chats.map(c => `
-      <tr>
-        <td>${c.id}</td>
-        <td>${c.username}</td>
-        <td style="color:#aaa; font-size:13px;">${c.last_message || 'Нет сообщений'}</td>
-        <td>
-          <button class="btn" style="background:#2196f3; color:#fff;" onclick="openSupportChat(${c.id}, '${c.username}')">Открыть</button>
-        </td>
-      </tr>
-    `).join('');
-  } catch (e) { console.error(e); }
+    const chats = Array.isArray(data) ? data : (data.chats || []);
+    if (!chats.length) { tbody.innerHTML = '<tr><td colspan="5" style="text-align:center;">Нет обращений</td></tr>'; return; }
+    const sm = { open:['Открыто','status-open'], in_progress:['В работе','status-progress'], closed:['Закрыто','status-closed'] };
+    supportNames = {};
+    tbody.innerHTML = chats.map(c => {
+      const s = sm[c.status] || sm.open;
+      const num = '#' + String(c.id).padStart(4, '0');
+      supportNames[c.id] = c.username || 'Пользователь';
+      return '<tr><td style="font-weight:700;color:#00e5ff">' + num + '</td><td>' + escapeHTML(c.username || 'Пользователь') + '</td><td style="color:#aaa;font-size:13px">' + escapeHTML(c.last_message || 'Нет сообщений') + '</td><td><span class="ticket-status ' + s[1] + '">' + s[0] + '</span></td><td><button class="btn" style="background:#2196f3;color:#fff" onclick="openSupportChat(' + c.id + ')">Открыть</button></td></tr>';
+    }).join('');
+  } catch(e) { console.error(e); }
 }
 
-window.openSupportChat = async (chatId, username) => {
-  currentSupportChatId = chatId;
-  document.getElementById('supportUserName').innerText = `Чат с ${username}`;
+window.setAdminSupportFilter = (st) => {
+  adminSupportFilter = st;
+  document.querySelectorAll('.support-filter-pill').forEach(b => b.classList.toggle('active', b.dataset.status === st));
+  loadSupportChats();
+};
+
+window.openSupportChat = async (id) => {
+  currentSupportChatId = id;
+  const name = supportNames[id] || 'Пользователь';
+  const num = '#' + String(id).padStart(4, '0');
+  document.getElementById('supportUserName').innerText = 'Чат с ' + name + ' · ' + num;
   document.getElementById('supportModal').style.display = 'flex';
-  
   await loadAdminMessages();
-  
-  // Очищаем старый интервал и запускаем новый (проверка каждые 3 сек)
   if (supportInterval) clearInterval(supportInterval);
   supportInterval = setInterval(loadAdminMessages, 3000);
 };
@@ -193,43 +195,43 @@ window.openSupportChat = async (chatId, username) => {
 async function loadAdminMessages() {
   if (!currentSupportChatId) return;
   try {
-    const res = await fetch(`/api/admin/support/${currentSupportChatId}`, { headers });
+    const res = await fetch('/api/support/admin/messages?chatId=' + currentSupportChatId, { headers });
     const data = await res.json();
-    const container = document.getElementById('supportChatMessages');
-    
-    if (data.messages && data.messages.length > 0) {
-      container.innerHTML = data.messages.map(m => {
-        // Определяем, кто отправил: юзер или админ
-        const isStaff = m.role === 'admin' || m.role === 'moderator';
-        
-        return `
-          <div style="max-width:80%; padding:10px; border-radius:10px; font-size:13px; align-self:${isStaff ? 'flex-end' : 'flex-start'}; background:${isStaff ? '#2196f3' : '#333'}; color:#fff;">
-            <div style="font-size:10px; color:#ddd; margin-bottom:4px;">${isStaff ? 'Вы' : m.username}</div>
-            <div>${escapeHTML(m.text)}</div>
-          </div>
-        `;
-      }).join('');
-      container.scrollTop = container.scrollHeight;
-    } else {
-      container.innerHTML = '<div style="color:#888; text-align:center;">Нет сообщений</div>';
+    const box = document.getElementById('supportChatMessages');
+    const msgs = data.messages || [];
+    if (data.chat) {
+      const st = data.chat.status || 'open';
+      const sm = { open:['Открыто','status-open'], in_progress:['В работе','status-progress'], closed:['Закрыто','status-closed'] };
+      const s = sm[st] || sm.open;
+      const b = document.getElementById('supportChatStatusBadge');
+      if (b) { b.textContent = s[0]; b.className = 'ticket-status ' + s[1]; }
+      document.querySelectorAll('.support-status-btn').forEach(x => x.classList.toggle('active', x.dataset.status === st));
     }
-  } catch (e) { console.error(e); }
+    if (msgs.length) {
+      box.innerHTML = msgs.map(m => {
+        const staff = m.role === 'admin' || m.role === 'moderator';
+        return '<div style="max-width:80%;padding:10px;border-radius:10px;font-size:13px;align-self:' + (staff?'flex-end':'flex-start') + ';background:' + (staff?'#2196f3':'#333') + ';color:#fff"><div style="font-size:11px;opacity:.7;margin-bottom:4px">' + (staff?'Вы':escapeHTML(m.username||'Юзер')) + '</div><div>' + escapeHTML(m.text) + '</div></div>';
+      }).join('');
+      box.scrollTop = box.scrollHeight;
+    } else { box.innerHTML = '<div style="color:#888;text-align:center">Нет сообщений</div>'; }
+  } catch(e) { console.error(e); }
 }
 
+window.changeSupportStatus = async (st) => {
+  if (!currentSupportChatId) return;
+  await fetch('/api/support/admin/chat/' + currentSupportChatId + '/status', { method:'POST', headers, body: JSON.stringify({ status: st }) });
+  await loadAdminMessages();
+  await loadSupportChats();
+};
+
 document.getElementById('adminSupportSend')?.addEventListener('click', async () => {
-  const input = document.getElementById('adminSupportInput');
-  const text = input.value.trim();
+  const inp = document.getElementById('adminSupportInput');
+  const text = inp.value.trim();
   if (!text || !currentSupportChatId) return;
-  
-  input.value = '';
-  try {
-    await fetch(`/api/admin/support/${currentSupportChatId}/reply`, {
-      method: 'POST',
-      headers,
-      body: JSON.stringify({ text })
-    });
-    loadAdminMessages();
-  } catch (e) { console.error(e); }
+  inp.value = '';
+  await fetch('/api/support/admin/message', { method:'POST', headers, body: JSON.stringify({ chatId: currentSupportChatId, text }) });
+  await loadAdminMessages();
+  await loadSupportChats();
 });
 
 // Функция экранирования (если ее нет в admin.js)
