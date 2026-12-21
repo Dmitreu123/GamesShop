@@ -77,11 +77,13 @@ function renderHeader() {
         : escapeHTML(partner.username[0].toUpperCase());
 
     document.getElementById('chatHeaderInfo').innerHTML = `
-        <div class="chat-header-avatar">${avatarHTML}</div>
-        <div class="chat-header-text">
-            <div class="chat-header-name">${escapeHTML(partner.username)}</div>
-            <div class="chat-header-status">Без отзыва</div>
-        </div>
+        <a href="/profile.html?u=${encodeURIComponent(partner.username || '')}" style="display:flex;align-items:center;gap:10px;flex:1;min-width:0;text-decoration:none;color:inherit;">
+            <div class="chat-header-avatar">${avatarHTML}</div>
+            <div class="chat-header-text" style="min-width:0;flex:1;">
+                <div class="chat-header-name" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escapeHTML(partner.username)}</div>
+                <div class="chat-header-status">Без отзыва</div>
+            </div>
+        </a>
     `;
 
     if (product && product.images && product.images.length > 0) {
