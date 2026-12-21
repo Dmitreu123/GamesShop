@@ -346,7 +346,7 @@ function initSearch() {
     }
 
     // Список подходящих игр
-    const listTitle = query ? 'Результаты поиска' : (viewedIdsExists() ? 'Популярные игры' : 'Все игры');
+    const listTitle = query ? 'Результаты поиска' : 'Популярные игры';
     if (filtered.length === 0) {
       html += '<div class="search-empty">Ничего не найдено</div>';
     } else {
