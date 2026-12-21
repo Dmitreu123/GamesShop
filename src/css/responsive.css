@@ -759,3 +759,36 @@ body.no-bottom-nav .bottom-nav {
   font-size: 12px !important;
   line-height: 1.4 !important;
 }
+
+
+/* === FOOTER LINES & TG UNIFY FIX === */
+.gs-footer-top {
+  border-bottom: none !important;
+  padding-bottom: 8px !important;
+}
+.gs-footer-middle {
+  border-top: none !important;
+  border-bottom: none !important;
+  padding: 8px 0 12px !important;
+}
+.gs-footer-payments,
+.gs-footer-socials {
+  border: none !important;
+  padding: 0 !important;
+}
+.gs-footer-bottom {
+  border-top: 1px solid rgba(255,255,255,0.06) !important;
+  margin-top: 8px !important;
+  padding-top: 14px !important;
+}
+/* Убираем фиолетовое выделение Telegram — все соцсети в одном стиле */
+.gs-social-tg {
+  border-color: #263238 !important;
+  color: #cbd5e1 !important;
+}
+.gs-social-link:hover,
+.gs-social-tg:hover {
+  border-color: #00e5ff !important;
+  color: #00e5ff !important;
+  box-shadow: 0 0 12px rgba(0,229,255,0.25) !important;
+}
