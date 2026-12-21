@@ -192,6 +192,17 @@ window.openSupportChat = async (id) => {
   supportInterval = setInterval(loadAdminMessages, 3000);
 };
 
+
+function adminAvatarHtml(avatar, username, isStaff) {
+  const safe = escapeHTML(username || 'U');
+  const initial = safe.trim().charAt(0).toUpperCase() || 'U';
+  const bg = isStaff ? '#0ea5e9' : '#7c3aed';
+  if (avatar && String(avatar).trim()) {
+    return '<img src="' + escapeHTML(avatar) + '" style="width:30px;height:30px;border-radius:50%;object-fit:cover;flex-shrink:0;border:1px solid #333;" onerror="this.outerHTML=\'<div style=\"width:30px;height:30px;border-radius:50%;background:' + bg + ';color:#fff;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;flex-shrink:0;\">' + initial + '</div>\'">';
+  }
+  return '<div style="width:30px;height:30px;border-radius:50%;background:' + bg + ';color:#fff;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;flex-shrink:0;">' + initial + '</div>';
+}
+
 async function loadAdminMessages() {
   if (!currentSupportChatId) return;
   try {
@@ -210,7 +221,14 @@ async function loadAdminMessages() {
     if (msgs.length) {
       box.innerHTML = msgs.map(m => {
         const staff = m.role === 'admin' || m.role === 'moderator';
-        return '<div style="max-width:80%;padding:10px;border-radius:10px;font-size:13px;align-self:' + (staff?'flex-end':'flex-start') + ';background:' + (staff?'#2196f3':'#333') + ';color:#fff"><div style="font-size:11px;opacity:.7;margin-bottom:4px">' + (staff?'Вы':escapeHTML(m.username||'Юзер')) + '</div><div>' + escapeHTML(m.text) + '</div></div>';
+        const av = adminAvatarHtml(m.avatar, m.username, staff);
+        const bubble = '<div style="max-width:75%;padding:10px;border-radius:10px;font-size:13px;background:' + (staff ? '#2196f3' : '#333') + ';color:#fff;">' +
+          '<div style="font-size:11px;opacity:0.75;margin-bottom:4px;">' + (staff ? 'Вы' : escapeHTML(m.username || 'Пользователь')) + (m.role === 'moderator' ? ' (Модер)' : '') + '</div>' +
+          '<div>' + escapeHTML(m.text) + '</div>' +
+        '</div>';
+        return '<div style="display:flex;align-items:flex-end;gap:8px;justify-content:' + (staff ? 'flex-end' : 'flex-start') + ';width:100%;">' +
+          (staff ? bubble + av : av + bubble) +
+        '</div>';
       }).join('');
       box.scrollTop = box.scrollHeight;
     } else { box.innerHTML = '<div style="color:#888;text-align:center">Нет сообщений</div>'; }
@@ -239,3 +257,12 @@ function escapeHTML(str) {
     if (!str) return '';
     return str.replace(/[&<>'"]/g, tag => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', "'": '&#39;', '"': '&quot;' }[tag]));
 }
+
+window.closeSupportModal = function() {
+  const m = document.getElementById('supportModal');
+  if (m) m.style.display = 'none';
+  if (typeof supportInterval !== 'undefined' && supportInterval) {
+    clearInterval(supportInterval);
+    supportInterval = null;
+  }
+};

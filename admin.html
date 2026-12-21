@@ -123,14 +123,14 @@
 </div>
 
 <!-- МОДАЛЬНОЕ ОКНО ЧАТА -->
-<div id="supportModal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.8);z-index:9999;justify-content:center;align-items:center">
+<div id="supportModal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.8);z-index:9999;justify-content:center;align-items:center" onclick="if(event.target===this)window.closeSupportModal()">
   <div style="background:#1e1e1e;width:100%;max-width:500px;height:80vh;border-radius:12px;display:flex;flex-direction:column;overflow:hidden;border:1px solid #333">
-    <div style="padding:15px;background:#2a2a2a;border-bottom:1px solid #333;display:flex;justify-content:space-between;align-items:center;gap:10px">
-      <div style="min-width:0">
-        <h3 id="supportUserName" style="margin:0;color:#fff;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">Пользователь</h3>
-        <div style="margin-top:6px"><span id="supportChatStatusBadge" class="ticket-status status-open">Открыто</span></div>
+    <div style="padding:15px;background:#2a2a2a;border-bottom:1px solid #333;display:flex;justify-content:space-between;align-items:center;gap:10px;">
+      <div style="min-width:0;flex:1;">
+        <h3 id="supportUserName" style="margin:0;color:#fff;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">Пользователь</h3>
+        <div style="margin-top:6px;"><span id="supportChatStatusBadge" class="ticket-status status-open">Открыто</span></div>
       </div>
-      <button onclick="document.getElementById('supportModal').style.display='none'" style="background:none;border:none;color:#fff;font-size:20px;cursor:pointer"><i class="fas fa-times"></i></button>
+      <button id="supportModalCloseBtn" onclick="window.closeSupportModal()" style="background:rgba(255,255,255,0.08);border:none;color:#fff;font-size:20px;line-height:1;width:36px;height:36px;border-radius:50%;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;" title="Закрыть">✕</button>
     </div>
     <div style="padding:8px 15px;background:#191f24;border-bottom:1px solid #2a333a;display:flex;gap:6px;flex-wrap:wrap">
       <button class="support-status-btn" data-status="open" onclick="changeSupportStatus('open')">Открыто</button>

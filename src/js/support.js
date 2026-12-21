@@ -80,6 +80,17 @@ async function loadMessages() {
     }
 }
 
+
+function supportAvatarHtml(avatar, username, isStaff) {
+  const safe = escapeHTML(username || 'U');
+  const initial = safe.trim().charAt(0).toUpperCase() || 'U';
+  const bg = isStaff ? '#2196f3' : '#7c3aed';
+  if (avatar && String(avatar).trim()) {
+    return '<img src="' + escapeHTML(avatar) + '" style="width:30px;height:30px;border-radius:50%;object-fit:cover;flex-shrink:0;border:1px solid #333;" onerror="this.outerHTML=\'<div style=\"width:30px;height:30px;border-radius:50%;background:' + bg + ';color:#fff;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;flex-shrink:0;\">' + initial + '</div>\'">';
+  }
+  return '<div style="width:30px;height:30px;border-radius:50%;background:' + bg + ';color:#fff;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;flex-shrink:0;">' + initial + '</div>';
+}
+
 function renderMessages(messages) {
     const myId = getUser()?.id;
     if (!messages.length) {
@@ -91,15 +102,19 @@ function renderMessages(messages) {
         const mine = m.sender_id === myId;
         const role = m.role;
         const name = m.username || 'Пользователь';
+        const isStaff = role === 'admin' || role === 'moderator';
         const roleLabel = role === 'admin' ? ' (Админ)' : role === 'moderator' ? ' (Модератор)' : '';
         const time = new Date(m.created_at).toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' });
-
-        return `<div class="msg ${mine ? 'mine' : 'theirs'}">
-            ${!mine ? `<div style="font-size:11px; color:#2196f3; margin-bottom:4px; font-weight:bold;">${escapeHTML(name)}${roleLabel}</div>` : ''}
-            <div>${escapeHTML(m.text)}</div>
-            <div style="font-size:10px; text-align:right; margin-top:4px; opacity:0.7;">${time}</div>
-        </div>`;
-    }).join('');
+        const av = supportAvatarHtml(m.avatar, name, isStaff);
+        const bubble = '<div class="msg ' + (mine ? 'mine' : 'theirs') + '">' +
+          (!mine ? '<div style="font-size:11px;color:#2196f3;margin-bottom:4px;font-weight:bold;">' + escapeHTML(name) + roleLabel + '</div>' : '') +
+          '<div>' + escapeHTML(m.text) + '</div>' +
+          '<div style="font-size:10px;text-align:right;margin-top:4px;opacity:0.7;">' + time + '</div>' +
+        '</div>';
+        return '<div style="display:flex;align-items:flex-end;gap:8px;justify-content:' + (mine ? 'flex-end' : 'flex-start') + ';width:100%;">' +
+          (mine ? bubble + av : av + bubble) +
+        '</div>';
+      }).join('');
 
     messagesContainer.scrollTop = messagesContainer.scrollHeight;
 }
