@@ -11,6 +11,24 @@ import { deals } from './deals.js';
 let product = null;
 let isOwner = false;
 
+function getTransferDisplay(product) {
+    const raw = String(product.transfer_type || '').toLowerCase();
+    const title = String(product.title || '').toLowerCase();
+    const cat = String(product.category || '').toLowerCase();
+    const isUc = cat === 'items' || cat === 'uc' || title.includes('uc') || title.includes('валют') || title.includes('донат');
+
+    if (raw === 'id') return { title: 'ID игрока', desc: 'Донат по ID (без входа в аккаунт)' };
+    if (raw === 'promo') return { title: 'Промокод', desc: 'Активация подарочной карты (без входа в аккаунт)' };
+    if (raw === 'ingame') return { title: 'Внутриигровой магазин', desc: 'Донат со входом в аккаунт' };
+
+    // Для UC не бывает частичного/полного доступа — если старое значение, показываем ID игрока
+    if (isUc) return { title: 'ID игрока', desc: 'Донат по ID (без входа в аккаунт)' };
+
+    if (raw === 'full') return { title: 'Полный доступ', desc: 'Личный аккаунт с доступом ко всем привязкам' };
+    return { title: 'Частичный доступ', desc: 'Без смены некоторых привязок' };
+}
+
+
 /* ---------- Получить ID из URL ---------- */
 
 function getProductId() {
@@ -63,6 +81,7 @@ function renderProduct() {
 isOwner = me && me.id === product.seller_id;
 
     const main = document.getElementById('productMain');
+    const transferInfo = getTransferDisplay(product);
     main.innerHTML = `
         <div class="container product-page">
             <!-- Галерея -->
@@ -188,17 +207,10 @@ ${!isOwner ? `
             <section class="product-section">
                 <h2 class="product-section-title">📦 Способ передачи</h2>
                 <div class="product-transfer">
-                    <div class="transfer-title">
-                        ${product.transfer_type === 'full' ? 'Полный доступ' : 'Частичный доступ'}
-                    </div>
-                    <div class="transfer-desc">
-                        ${product.transfer_type === 'full'
-                            ? 'Личный аккаунт с доступом ко всем привязкам'
-                            : 'Без смены некоторых привязок'
-                        }
-                    </div>
-                </div>
-            </section>
+                <div class="transfer-title">${transferInfo.title}</div>
+                <div class="transfer-desc">${transferInfo.desc}</div>
+            </div>
+        </section>
 
             <!-- Инструкция после продажи -->
             <section class="product-section">
