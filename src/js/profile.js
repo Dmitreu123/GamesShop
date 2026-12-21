@@ -187,35 +187,55 @@ function renderSubTabs() {
 
 /* ---------- Загрузка контента ---------- */
 async function loadTabContent() {
-    const container = document.getElementById('profileContent');
-    container.innerHTML = `<div style="text-align:center;padding:40px 0;color:var(--text-dim);"><i class="fas fa-spinner fa-spin" style="font-size:24px;"></i></div>`;
+  const container = document.getElementById('profileContent');
+  container.innerHTML = '<div style="text-align:center;padding:40px 0;color:var(--text-dim);"><i class="fas fa-spinner fa-spin" style="font-size:24px;"></i></div>';
 
-    try {
-        let url = '';
-        if (currentTab === 'products') {
-            url = `/api/users/${profileUser.username}/products?status=${currentStatus}`;
-        } else if (currentTab === 'purchases') {
-            url = `/api/users/${profileUser.username}/purchases?status=${currentStatus}`;
-        } else if (currentTab === 'sales') {
-            url = `/api/users/${profileUser.username}/sales?status=${currentStatus}`;
-        }
-
-        const res = await fetch(url);
-        const data = await res.json();
-
-        if (data.length === 0) {
-            renderEmpty();
-            return;
-        }
-
-        if (currentTab === 'products' && currentStatus === 'active') {
-            renderProducts(data);
-        } else {
-            renderDealsList(data);
-        }
-    } catch (err) {
-        container.innerHTML = `<div class="profile-empty">Ошибка загрузки</div>`;
+  try {
+    let url = '';
+    if (currentTab === 'products') {
+      url = `/api/users/${profileUser.username}/products?status=${currentStatus}`;
+    } else if (currentTab === 'purchases') {
+      url = `/api/users/${profileUser.username}/purchases?status=${currentStatus}`;
+    } else if (currentTab === 'sales') {
+      url = `/api/users/${profileUser.username}/sales?status=${currentStatus}`;
     }
+
+    let data = [];
+    const res = await fetch(url);
+    if (res.ok) data = await res.json();
+
+    // Товары -> Завершённые: если товаров со статусом sold нет, показываем завершённые продажи
+    if (currentTab === 'products' && currentStatus !== 'active') {
+      if (!Array.isArray(data) || data.length === 0) {
+        const salesRes = await fetch(`/api/users/${profileUser.username}/sales?status=done`);
+        if (salesRes.ok) data = await salesRes.json();
+      }
+      if (!Array.isArray(data) || data.length === 0) {
+        renderEmpty();
+        return;
+      }
+      const first = data[0] || {};
+      if (first.deal_id || first.deal_title || first.deal_price || first.buyer_name || first.other_user_name || first.other_username || first.seller_name || first.deal_status) {
+        renderDealsList(data);
+      } else {
+        renderProducts(data);
+      }
+      return;
+    }
+
+    if (!Array.isArray(data) || data.length === 0) {
+      renderEmpty();
+      return;
+    }
+
+    if (currentTab === 'products' && currentStatus === 'active') {
+      renderProducts(data);
+    } else {
+      renderDealsList(data);
+    }
+  } catch (err) {
+    container.innerHTML = '<div class="profile-empty">Ошибка загрузки</div>';
+  }
 }
 
 /* ---------- Пустое состояние ---------- */

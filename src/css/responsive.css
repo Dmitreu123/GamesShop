@@ -638,3 +638,124 @@ body.no-bottom-nav .bottom-nav {
 .cp-input:focus { border-color:#00e5ff; box-shadow:0 0 12px rgba(0,229,255,.15); }
 .cp-btn { margin-top:14px; width:100%; padding:13px; border:none; border-radius:12px; background:linear-gradient(135deg,#00e5ff,#7b2ff7); color:#061014; font-weight:800; font-size:15px; cursor:pointer; box-shadow:0 6px 20px rgba(0,229,255,.25); }
 .cp-hint { color:#cbd5e1; font-size:13.5px; line-height:1.4; margin:0 0 4px; }
+
+
+/* === FOOTER CLEAN FIX === */
+.gs-footer {
+  margin-top: 28px !important;
+  padding: 24px 0 18px !important;
+  background: #0c1014 !important;
+  border-top: 1px solid #1e2930 !important;
+}
+.gs-footer-container {
+  max-width: 900px !important;
+  margin: 0 auto !important;
+  padding: 0 18px !important;
+  box-sizing: border-box !important;
+}
+.gs-footer-top {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  gap: 16px !important;
+  text-align: center !important;
+  padding-bottom: 16px !important;
+  border-bottom: 1px solid rgba(255,255,255,0.06) !important;
+}
+.gs-footer-links {
+  display: grid !important;
+  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  gap: 8px 18px !important;
+  width: 100% !important;
+  max-width: 520px !important;
+  text-align: left !important;
+}
+.gs-footer-links a {
+  color: #9aa7b4 !important;
+  font-size: 13px !important;
+  text-decoration: none !important;
+  line-height: 1.35 !important;
+  transition: color .2s !important;
+}
+.gs-footer-links a:hover { color: #00e5ff !important; }
+.gs-footer-support { display: flex; justify-content: center; width: 100%; }
+.gs-support-btn {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 8px !important;
+  padding: 10px 16px !important;
+  border-radius: 12px !important;
+  border: 1px solid #00e5ff !important;
+  color: #00e5ff !important;
+  text-decoration: none !important;
+  font-size: 14px !important;
+  font-weight: 700 !important;
+  background: rgba(0,229,255,0.06) !important;
+}
+.gs-footer-middle {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  gap: 14px !important;
+  padding: 16px 0 !important;
+  border-bottom: 1px solid rgba(255,255,255,0.06) !important;
+}
+.gs-footer-payments {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  flex-wrap: wrap !important;
+  gap: 10px !important;
+}
+.gs-pay-label { color: #8b98a5 !important; font-size: 13px !important; }
+.gs-pay-icons { display: flex !important; align-items: center !important; gap: 8px !important; }
+.gs-pay-icon {
+  min-width: 48px !important;
+  height: 32px !important;
+  padding: 0 8px !important;
+  border-radius: 8px !important;
+  background: #151b20 !important;
+  border: 1px solid #263238 !important;
+  color: #e2e8f0 !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  font-size: 16px !important;
+  box-sizing: border-box !important;
+}
+.gs-footer-socials {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 10px !important;
+}
+.gs-social-link {
+  width: 40px !important;
+  height: 40px !important;
+  border-radius: 12px !important;
+  background: #151b20 !important;
+  border: 1px solid #263238 !important;
+  color: #cbd5e1 !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  font-size: 18px !important;
+  text-decoration: none !important;
+  transition: .2s !important;
+}
+.gs-social-link:hover, .gs-social-tg:hover {
+  border-color: #00e5ff !important;
+  color: #00e5ff !important;
+  box-shadow: 0 0 12px rgba(0,229,255,0.25) !important;
+}
+.gs-social-tg {
+  border-color: rgba(168,85,247,0.5) !important;
+  color: #c084fc !important;
+}
+.gs-footer-bottom {
+  padding-top: 14px !important;
+  text-align: center !important;
+  color: #64748b !important;
+  font-size: 12px !important;
+  line-height: 1.4 !important;
+}
