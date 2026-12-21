@@ -146,15 +146,17 @@ function renderDeal() {
             </div>
 
             <!-- Партнер -->
-            <div class="deal-partner-card" style="display:flex; align-items:center; background:#1a1a1a; padding:15px; border-radius:12px; margin-bottom:20px; border:1px solid #333;">
-                <div style="width:50px;height:50px;border-radius:50%;background:var(--primary);display:flex;align-items:center;justify-content:center;font-size:20px;font-weight:bold;margin-right:15px;">
-                    ${partner.avatar ? `<img src="${partner.avatar}" style="width:100%;height:100%;border-radius:50%;object-fit:cover;">` : (partner.username ? partner.username[0].toUpperCase() : '?')}
+            <div class="deal-partner-card" style="display:flex;align-items:center;background:#1a1a1a;padding:15px;border-radius:12px;margin-bottom:15px;border:1px solid #333;gap:12px;">
+            <a href="/profile.html?u=${encodeURIComponent(partner.username || '')}" style="display:flex;align-items:center;gap:12px;flex:1;min-width:0;text-decoration:none;color:inherit;">
+                <div class="partner-avatar" style="width:50px;height:50px;border-radius:50%;background:var(--primary);display:flex;align-items:center;justify-content:center;font-size:20px;font-weight:bold;flex-shrink:0;overflow:hidden;">
+                    ${partner.avatar ? `<img src="${partner.avatar}" style="width:100%;height:100%;border-radius:50%;object-fit:cover;">` : (partner.username || '?').charAt(0).toUpperCase()}
                 </div>
                 <div style="flex:1;min-width:0;overflow:hidden;">
                     <div style="color:#888;font-size:12px;">${deal.is_buyer ? 'Продавец' : 'Покупатель'}</div>
-                    <div style="color:#fff;font-weight:bold;font-size:16px;">${escapeHTML(partner.username)}</div>
+                    <div style="color:#fff;font-weight:bold;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escapeHTML(partner.username)}</div>
                 </div>
-                <a href="/chat.html?deal=${deal.id}" class="deal-chat-btn" style="background:#7c3aed;color:#fff;text-decoration:none;padding:10px 14px;border-radius:10px;font-weight:bold;display:inline-flex;align-items:center;gap:6px;flex:0 0 auto;width:auto;max-width:110px;white-space:nowrap;font-size:14px;box-sizing:border-box;"><i class="fas fa-comments"></i> Чат</a>
+            </a>
+            <a href="/chat.html?deal=${deal.id}" class="deal-chat-btn" style="background:#7c3aed;color:#fff;text-decoration:none;padding:10px 14px;border-radius:10px;font-weight:bold;display:inline-flex;align-items:center;gap:6px;flex:0 0 auto;width:auto;max-width:110px;white-space:nowrap;font-size:14px;box-sizing:border-box;"><i class="fas fa-comments"></i> Чат</a>
             </div>
 
             <!-- Товар -->
@@ -357,12 +359,3 @@ function bindEvents() {
 // Запуск
 document.addEventListener('DOMContentLoaded', loadDeal);
 
-document.addEventListener('click', (e) => {
-  const card = e.target.closest('.deal-seller-card');
-  if (!card || e.target.closest('a')) return;
-  const deal = window.__currentDeal;
-  if (!deal) return;
-  const partner = deal.partner || {};
-  const pid = partner.id || (deal.is_buyer ? deal.seller_id : deal.buyer_id);
-  if (pid) location.href = '/profile.html?id=' + pid;
-});
