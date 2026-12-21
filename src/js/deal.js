@@ -150,13 +150,11 @@ function renderDeal() {
                 <div style="width:50px;height:50px;border-radius:50%;background:var(--primary);display:flex;align-items:center;justify-content:center;font-size:20px;font-weight:bold;margin-right:15px;">
                     ${partner.avatar ? `<img src="${partner.avatar}" style="width:100%;height:100%;border-radius:50%;object-fit:cover;">` : (partner.username ? partner.username[0].toUpperCase() : '?')}
                 </div>
-                <div style="flex:1;">
+                <div style="flex:1;min-width:0;overflow:hidden;">
                     <div style="color:#888;font-size:12px;">${deal.is_buyer ? 'Продавец' : 'Покупатель'}</div>
                     <div style="color:#fff;font-weight:bold;font-size:16px;">${escapeHTML(partner.username)}</div>
                 </div>
-                <a href="/chat.html?deal=${deal.id}" class="btn btn-primary" style="background:#7c3aed;color:#fff;text-decoration:none;" class="deal-chat-btn">
-                    <i class="fas fa-comments"></i> Чат
-                </a>
+                <a href="/chat.html?deal=${deal.id}" class="deal-chat-btn" style="background:#7c3aed;color:#fff;text-decoration:none;padding:10px 14px;border-radius:10px;font-weight:bold;display:inline-flex;align-items:center;gap:6px;flex:0 0 auto;width:auto;max-width:110px;white-space:nowrap;font-size:14px;box-sizing:border-box;"><i class="fas fa-comments"></i> Чат</a>
             </div>
 
             <!-- Товар -->
