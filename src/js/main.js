@@ -11,6 +11,7 @@ import { getViewed, addViewed, clearViewed } from './viewed.js';
 import { isLoggedIn } from './auth.js';
 
 let allProducts = [];
+let allGames = [];
 let currentFilter = {
     category: 'all',
     query: '',
@@ -18,7 +19,8 @@ let currentFilter = {
     sort: 'default',
     priceMin: null,
     priceMax: null,
-    onlyPremium: false
+    onlyPremium: false,
+  gameType: null
 };
 const PER_PAGE = 6;
 
@@ -32,22 +34,30 @@ function applyFilter() {
     let filtered = allProducts;
 
     if (currentFilter.game) {
-        filtered = filtered.filter(p => p.game === currentFilter.game);
-    }
+    filtered = filtered.filter(p => p.game === currentFilter.game);
+  }
 
-    if (currentFilter.category !== 'all') {
+  if (currentFilter.gameType) {
+    const gameIds = allGames.filter(g => g.type === currentFilter.gameType).map(g => g.id);
+    filtered = filtered.filter(p => gameIds.includes(p.game));
+  }
+
+  if (currentFilter.category !== 'all') {
         filtered = filtered.filter(p => p.category === currentFilter.category);
     }
 
     if (currentFilter.query) {
-        const q = currentFilter.query.toLowerCase();
-        filtered = filtered.filter(p =>
-            p.title.toLowerCase().includes(q) ||
-            (p.description || '').toLowerCase().includes(q)
-        );
-    }
+    const q = currentFilter.query.toLowerCase();
+    filtered = filtered.filter(p => {
+      const g = allGames.find(x => x.id === p.game);
+      return (p.title || '').toLowerCase().includes(q) ||
+        (p.description || '').toLowerCase().includes(q) ||
+        (p.game || '').toLowerCase().includes(q) ||
+        (g && (g.name || '').toLowerCase().includes(q));
+    });
+  }
 
-    if (currentFilter.priceMin != null) {
+  if (currentFilter.priceMin != null) {
         filtered = filtered.filter(p => p.price >= currentFilter.priceMin);
     }
     if (currentFilter.priceMax != null) {
@@ -76,6 +86,7 @@ async function loadData() {
             api.getGames()
         ]);
         allProducts = products;
+    allGames = games;
         renderSellers(sellers, document.getElementById('sellersRow'));
         renderGamesStrip(games);
         applyFilter();
@@ -180,8 +191,9 @@ function loadFromUrl() {
             sort: 'default',
             priceMin: null,
             priceMax: null,
-            onlyPremium: false
-        };
+            onlyPremium: false,
+      gameType: null
+    };
         return;
     }
 
@@ -235,67 +247,217 @@ applyFilter();
     });
 }
 
+
 function initSearch() {
-    const input = document.getElementById('gameSearch');
-    const suggestionsBox = document.getElementById('searchSuggestions');
+  const input = document.getElementById('gameSearch');
+  const suggestionsBox = document.getElementById('searchSuggestions');
+  const clearBtn = document.getElementById('gameSearchClear');
+  const cancelBtn = document.getElementById('gameSearchCancel');
+  if (!input || !suggestionsBox) return;
 
-    if (!input || !suggestionsBox) return;
+  let searchType = 'all';
+  const VIEWED_GAMES_KEY = 'games_shop_viewed_games';
 
-    // Функция рендера списка
-    const renderSuggestions = (gamesList) => {
-        if (gamesList.length === 0) {
-            suggestionsBox.innerHTML = '<div style="padding: 15px; color: #888; text-align: center;">Ничего не найдено</div>';
-            suggestionsBox.classList.add('active');
-            return;
-        }
+  const CAT_MAP = {
+    uc: 'UC', accounts: 'Аккаунты', boosts: 'Буст', skins: 'Скины',
+    services: 'Услуги', gold: 'Голда', gems: 'Гемы', robux: 'Robux',
+    items: 'Предметы', servers: 'Сервера', vip: 'VIP', cases: 'Кейсы',
+    points: 'Поинты', coins: 'Монеты', cr: 'CR', other: 'Другое',
+    twitch: 'Twitch Drops', rent: 'Аренда'
+  };
 
-        suggestionsBox.innerHTML = gamesList.map(g => `
-            <div class="suggestion-item" onclick="window.location.href='/game.html?id=${g.id}'">
-                <div class="suggestion-icon">
-                    ${g.icon && (g.icon.includes('http') || g.icon.startsWith('/')) 
-                        ? `<img src="${g.icon}">` 
-                        : `<i class="${g.icon || 'fas fa-gamepad'}" style="color:#00e5ff;"></i>`}
-                </div>
-                <div class="suggestion-info">
-                    <div class="suggestion-name">${g.name}</div>
-                    <div class="suggestion-cats">Аккаунты, Валюта, Бусты</div>
-                </div>
-            </div>
-        `).join('');
-        suggestionsBox.classList.add('active');
-    };
+  function translateCats(cats) {
+    if (!cats) return '';
+    const arr = Array.isArray(cats) ? cats : String(cats).split(',');
+    return arr.map(c => CAT_MAP[String(c).toLowerCase().trim()] || c).filter(Boolean).join(', ');
+  }
 
-    // 1. Показываем ВСЕ игры при клике на поиск
-    input.addEventListener('focus', () => {
-        if (input.value.trim().length === 0) {
-            renderSuggestions(allGames);
-        }
+  function getViewedGames() {
+    try { return JSON.parse(localStorage.getItem(VIEWED_GAMES_KEY) || '[]'); } catch { return []; }
+  }
+  function addViewedGame(id) {
+    if (!id) return;
+    let list = getViewedGames().filter(x => x !== id);
+    list.unshift(id);
+    list = list.slice(0, 8);
+    localStorage.setItem(VIEWED_GAMES_KEY, JSON.stringify(list));
+  }
+  function clearViewedGames() {
+    localStorage.removeItem(VIEWED_GAMES_KEY);
+  }
+
+  function gameRow(g) {
+    const iconHtml = (g.icon && (g.icon.includes('http') || g.icon.startsWith('/')))
+      ? '<img src="' + g.icon + '" alt="">'
+      : '<i class="' + (g.icon || 'fas fa-gamepad') + '" style="color:#00e5ff;font-size:20px;"></i>';
+    const cats = translateCats(g.categories) || 'Аккаунты, Валюта, Бусты';
+    return '<div class="suggestion-item" data-game-id="' + g.id + '">' +
+      '<div class="suggestion-icon">' + iconHtml + '</div>' +
+      '<div class="suggestion-info">' +
+        '<div class="suggestion-name">' + escapeHTML(g.name) + '</div>' +
+        '<div class="suggestion-cats">' + escapeHTML(cats) + '</div>' +
+      '</div>' +
+    '</div>';
+  }
+
+  function updateButtons() {
+    const hasVal = input.value.trim().length > 0;
+    if (clearBtn) clearBtn.style.display = hasVal ? 'flex' : 'none';
+    if (cancelBtn) cancelBtn.style.display = hasVal ? 'block' : 'none';
+  }
+
+  function renderDropdown() {
+    const query = input.value.toLowerCase().trim();
+    let filtered = allGames.slice();
+
+    if (searchType !== 'all') {
+      filtered = filtered.filter(g => g.type === searchType);
+    }
+    if (query) {
+      filtered = filtered.filter(g =>
+        (g.name || '').toLowerCase().includes(query) ||
+        translateCats(g.categories).toLowerCase().includes(query)
+      );
+    }
+
+    let html = '';
+
+    // Быстрые пилюли (как у Playerok: Игры / Мобильные игры)
+    if (!query) {
+      html += '<div class="search-quick-pills">' +
+        '<button type="button" class="search-quick-pill ' + (searchType === 'all' ? 'active' : '') + '" data-type="all"><i class="fas fa-layer-group"></i> Все игры</button>' +
+        '<button type="button" class="search-quick-pill ' + (searchType === 'mobile' ? 'active' : '') + '" data-type="mobile"><i class="fas fa-mobile-alt"></i> Мобильные игры</button>' +
+        '<button type="button" class="search-quick-pill ' + (searchType === 'desktop' ? 'active' : '') + '" data-type="desktop"><i class="fas fa-desktop"></i> ПК игры</button>' +
+      '</div>';
+    }
+
+    // Блок "Вы смотрели" при пустом вводе
+    if (!query) {
+      const viewedIds = getViewedGames();
+      const viewedGames = viewedIds.map(id => allGames.find(g => g.id === id)).filter(Boolean);
+
+      if (viewedGames.length > 0) {
+        html += '<div class="search-dropdown-header">' +
+          '<div class="search-dropdown-title"><i class="fas fa-eye"></i> Вы смотрели</div>' +
+          '<button type="button" class="search-reset-btn" id="searchResetViewed">Сбросить</button>' +
+        '</div>';
+        html += viewedGames.map(gameRow).join('');
+      }
+    }
+
+    // Список подходящих игр
+    const listTitle = query ? 'Результаты поиска' : (viewedIdsExists() ? 'Популярные игры' : 'Все игры');
+    if (filtered.length === 0) {
+      html += '<div class="search-empty">Ничего не найдено</div>';
+    } else {
+      if (!query) {
+        html += '<div class="search-dropdown-header">' +
+          '<div class="search-dropdown-title"><i class="fas fa-fire" style="color:#f59e0b;"></i> ' + listTitle + '</div>' +
+        '</div>';
+      }
+      html += filtered.slice(0, 12).map(gameRow).join('');
+    }
+
+    suggestionsBox.innerHTML = html;
+    suggestionsBox.classList.add('active');
+    updateButtons();
+  }
+
+  function viewedIdsExists() {
+    try { return JSON.parse(localStorage.getItem(VIEWED_GAMES_KEY) || '[]').length > 0; } catch { return false; }
+  }
+
+  function closeDropdown() {
+    suggestionsBox.classList.remove('active');
+  }
+
+  input.addEventListener('focus', () => {
+    renderDropdown();
+  });
+
+  input.addEventListener('input', debounce((e) => {
+    const query = e.target.value.toLowerCase().trim();
+    currentFilter.query = query;
+    currentFilter.game = null;
+    currentFilter.gameType = searchType !== 'all' ? searchType : null;
+    pagination.currentPage = 1;
+    applyFilter();
+    updateButtons();
+    renderDropdown();
+  }, 250));
+
+  input.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') {
+      const first = suggestionsBox.querySelector('.suggestion-item');
+      if (first) first.click();
+      else closeDropdown();
+    } else if (e.key === 'Escape') {
+      closeDropdown();
+    }
+  });
+
+  if (clearBtn) {
+    clearBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      input.value = '';
+      currentFilter.query = '';
+      currentFilter.gameType = searchType !== 'all' ? searchType : null;
+      pagination.currentPage = 1;
+      applyFilter();
+      updateButtons();
+      input.focus();
+      renderDropdown();
     });
+  }
 
-    // 2. Фильтруем при вводе
-    input.addEventListener('input', debounce((e) => {
-        const query = e.target.value.toLowerCase().trim();
-        
-        // Фильтруем товары на странице
-        currentFilter.query = query;
-        pagination.currentPage = 1;
-        applyFilter();
-
-        // Фильтруем игры для подсказок
-        if (query.length === 0) {
-            renderSuggestions(allGames); // Если стерли текст, показываем все игры
-        } else {
-            const matches = allGames.filter(g => g.name.toLowerCase().includes(query));
-            renderSuggestions(matches);
-        }
-    }, 300));
-
-    // Скрываем при клике вне поиска
-    document.addEventListener('click', (e) => {
-        if (!input.contains(e.target) && !suggestionsBox.contains(e.target)) {
-            suggestionsBox.classList.remove('active');
-        }
+  if (cancelBtn) {
+    cancelBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      input.value = '';
+      currentFilter.query = '';
+      currentFilter.gameType = null;
+      searchType = 'all';
+      pagination.currentPage = 1;
+      applyFilter();
+      updateButtons();
+      closeDropdown();
+      input.blur();
     });
+  }
+
+  suggestionsBox.addEventListener('click', (e) => {
+    e.stopPropagation();
+
+    const resetBtn = e.target.closest('#searchResetViewed');
+    if (resetBtn) {
+      clearViewedGames();
+      renderDropdown();
+      return;
+    }
+
+    const pill = e.target.closest('.search-quick-pill');
+    if (pill) {
+      searchType = pill.dataset.type || 'all';
+      currentFilter.gameType = searchType !== 'all' ? searchType : null;
+      pagination.currentPage = 1;
+      applyFilter();
+      renderDropdown();
+      return;
+    }
+
+    const item = e.target.closest('.suggestion-item');
+    if (item) {
+      const gameId = item.dataset.gameId;
+      addViewedGame(gameId);
+      window.location.href = '/game.html?id=' + encodeURIComponent(gameId);
+    }
+  });
+
+  document.addEventListener('click', (e) => {
+    if (!input.contains(e.target) && !suggestionsBox.contains(e.target) && e.target !== clearBtn && e.target !== cancelBtn) {
+      closeDropdown();
+    }
+  });
 }
 
 function initProductClicks() {
@@ -441,7 +603,10 @@ function initFilters() {
         document.querySelectorAll('.category-card').forEach(c => c.classList.remove('active'));
         document.querySelector('.category-card[data-category="all"]')?.classList.add('active');
         document.querySelectorAll('.game-strip-item').forEach(i => i.classList.remove('active'));
-        document.getElementById('searchInput').value = '';
+        const sEl = document.getElementById('gameSearch'); if (sEl) sEl.value = '';
+    const sClear = document.getElementById('gameSearchClear'); if (sClear) sClear.style.display = 'none';
+    const sCancel = document.getElementById('gameSearchCancel'); if (sCancel) sCancel.style.display = 'none';
+    const sDrop = document.getElementById('searchSuggestions'); if (sDrop) sDrop.classList.remove('active');
         pagination.currentPage = 1;
         applyFilter();
     });

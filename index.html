@@ -9,6 +9,175 @@
     <link rel="stylesheet" href="/src/css/style.css">
     <link rel="stylesheet" href="/src/css/modal.css">
     <link rel="stylesheet" href="/src/css/responsive.css">
+
+<style id="playerok-search-styles">
+  .search-bar {
+    display: flex !important;
+    align-items: center !important;
+    gap: 8px !important;
+    position: relative;
+  }
+  .search-bar > i.fa-search {
+    flex-shrink: 0;
+  }
+  .search-bar > input {
+    flex: 1;
+    min-width: 0;
+  }
+  .search-clear-btn {
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    border: none;
+    background: #1e293b;
+    color: #cbd5e1;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    font-size: 12px;
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+  .search-cancel-btn {
+    background: none;
+    border: none;
+    color: #00e5ff;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    padding: 6px 4px;
+    display: none;
+    flex-shrink: 0;
+  }
+  .search-suggestions-dropdown {
+    display: none;
+    position: absolute;
+    top: calc(100% + 8px);
+    left: 0;
+    right: 0;
+    z-index: 3000;
+    background: #0f1519;
+    border: 1px solid #263238;
+    border-radius: 16px;
+    box-shadow: 0 14px 40px rgba(0, 0, 0, 0.7), 0 0 24px rgba(0, 229, 255, 0.12);
+    max-height: 70vh;
+    overflow-y: auto;
+    padding: 8px;
+    box-sizing: border-box;
+  }
+  .search-suggestions-dropdown.active {
+    display: block;
+  }
+  .search-quick-pills {
+    display: flex;
+    gap: 8px;
+    padding: 4px 4px 10px;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .search-quick-pills::-webkit-scrollbar { display: none; }
+  .search-quick-pill {
+    padding: 8px 14px;
+    border-radius: 12px;
+    background: #161d22;
+    border: 1px solid #263238;
+    color: #cbd5e1;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    white-space: nowrap;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .search-quick-pill.active {
+    border-color: #00e5ff;
+    color: #00e5ff;
+    background: rgba(0, 229, 255, 0.1);
+    box-shadow: 0 0 10px rgba(0, 229, 255, 0.15);
+  }
+  .search-dropdown-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 6px 8px 8px;
+  }
+  .search-dropdown-title {
+    color: #8b98a5;
+    font-size: 13px;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .search-reset-btn {
+    background: none;
+    border: none;
+    color: #00e5ff;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    padding: 2px 4px;
+  }
+  .suggestion-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 12px;
+    border-radius: 12px;
+    cursor: pointer;
+    transition: background 0.2s;
+  }
+  .suggestion-item:hover {
+    background: rgba(0, 229, 255, 0.08);
+  }
+  .suggestion-icon {
+    width: 44px;
+    height: 44px;
+    border-radius: 10px;
+    overflow: hidden;
+    flex-shrink: 0;
+    background: #161d22;
+    border: 1px solid #263238;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .suggestion-icon img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .suggestion-info {
+    flex: 1;
+    min-width: 0;
+  }
+  .suggestion-name {
+    color: #fff;
+    font-weight: 700;
+    font-size: 15px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .suggestion-cats {
+    color: #8b98a5;
+    font-size: 12px;
+    margin-top: 2px;
+    line-height: 1.3;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+  .search-empty {
+    padding: 20px;
+    text-align: center;
+    color: #8b98a5;
+    font-size: 14px;
+  }
+</style>
+
 </head>
 <body>
 
@@ -19,7 +188,9 @@
     <i class="fas fa-search"></i>
     <input type="text" id="gameSearch" placeholder="Поиск игр..." autocomplete="off">
     <!-- Вот этот блок -->
-    <div id="searchSuggestions" class="search-suggestions-dropdown"></div>
+    <button type="button" id="gameSearchClear" class="search-clear-btn" title="Очистить"><i class="fas fa-times"></i></button>
+     <button type="button" id="gameSearchCancel" class="search-cancel-btn">Отмена</button>
+     <div id="searchSuggestions" class="search-suggestions-dropdown"></div>
 </div>
         <nav class="nav-actions">
             <span id="authSlot"></span>
