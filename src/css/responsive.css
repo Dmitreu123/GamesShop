@@ -623,3 +623,18 @@ body.no-bottom-nav .bottom-nav {
 .pm-logout:hover {
     background: rgba(244, 67, 54, 0.22) !important;
 }
+
+
+/* === CHANGE PASSWORD MODAL === */
+.cp-overlay { position:fixed; inset:0; background:rgba(0,0,0,.78); backdrop-filter:blur(6px); z-index:10000; display:none; align-items:center; justify-content:center; padding:16px; box-sizing:border-box; }
+.cp-overlay.open { display:flex; }
+.cp-card { width:100%; max-width:380px; background:#12181c; border:1px solid #263238; border-radius:20px; box-shadow:0 18px 50px rgba(0,0,0,.8), 0 0 28px rgba(0,229,255,.12); overflow:hidden; }
+.cp-header { display:flex; align-items:center; justify-content:space-between; padding:16px 20px; border-bottom:1px solid #1f2933; }
+.cp-title { margin:0; color:#fff; font-size:17px; font-weight:800; }
+.cp-close { width:32px; height:32px; border-radius:50%; background:#1b2329; border:1px solid #263238; color:#cbd5e1; cursor:pointer; }
+.cp-body { padding:16px 20px 20px; display:flex; flex-direction:column; gap:8px; }
+.cp-label { color:#8b98a5; font-size:12px; font-weight:600; margin-top:6px; }
+.cp-input { width:100%; padding:12px 14px; border-radius:12px; border:1px solid #263238; background:#0d1317; color:#fff; font-size:15px; outline:none; box-sizing:border-box; }
+.cp-input:focus { border-color:#00e5ff; box-shadow:0 0 12px rgba(0,229,255,.15); }
+.cp-btn { margin-top:14px; width:100%; padding:13px; border:none; border-radius:12px; background:linear-gradient(135deg,#00e5ff,#7b2ff7); color:#061014; font-weight:800; font-size:15px; cursor:pointer; box-shadow:0 6px 20px rgba(0,229,255,.25); }
+.cp-hint { color:#cbd5e1; font-size:13.5px; line-height:1.4; margin:0 0 4px; }

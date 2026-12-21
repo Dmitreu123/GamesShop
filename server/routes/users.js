@@ -291,4 +291,51 @@ router.post('/reset-password', (req, res) => {
   res.json({ message: 'Пароль успешно изменен!' });
 });
 
+
+// ================== СМЕНА ПАРОЛЯ ==================
+router.post('/change-password/send-code', authRequired, async (req, res) => {
+  try {
+    const { oldPassword, newPassword } = req.body || {};
+    if (!oldPassword || !newPassword) return res.status(400).json({ error: 'Заполните все поля' });
+    if (String(newPassword).length < 6) return res.status(400).json({ error: 'Новый пароль должен быть не менее 6 символов' });
+
+    const user = db.prepare('SELECT * FROM users WHERE id = ?').get(req.user.id);
+    if (!user) return res.status(404).json({ error: 'Пользователь не найден' });
+
+    const ok = bcrypt.compareSync(String(oldPassword), user.password_hash);
+    if (!ok) return res.status(400).json({ error: 'Неверный старый пароль' });
+
+    const code = Math.floor(100000 + Math.random() * 900000).toString();
+    db.prepare('UPDATE users SET verify_code = ? WHERE id = ?').run(code, user.id);
+
+    const sent = await sendVerificationCode(user.email, code, 'смены пароля');
+    if (!sent) throw new Error('Ошибка отправки письма');
+
+    res.json({ message: 'Код отправлен на вашу почту' });
+  } catch (err) {
+    console.error('CHANGE PASSWORD SEND:', err.message);
+    res.status(500).json({ error: err.message });
+  }
+});
+
+router.post('/change-password/confirm', authRequired, async (req, res) => {
+  try {
+    const { code, newPassword } = req.body || {};
+    if (!code || !newPassword) return res.status(400).json({ error: 'Введите код и новый пароль' });
+
+    const user = db.prepare('SELECT * FROM users WHERE id = ?').get(req.user.id);
+    if (!user) return res.status(404).json({ error: 'Пользователь не найден' });
+    if (!user.verify_code || String(user.verify_code).trim() !== String(code).trim()) {
+      return res.status(400).json({ error: 'Неверный код подтверждения' });
+    }
+
+    const hash = bcrypt.hashSync(String(newPassword), 10);
+    db.prepare('UPDATE users SET password_hash = ?, verify_code = NULL WHERE id = ?').run(hash, user.id);
+    res.json({ message: 'Пароль успешно изменён' });
+  } catch (err) {
+    console.error('CHANGE PASSWORD CONFIRM:', err.message);
+    res.status(500).json({ error: err.message });
+  }
+});
+
 export default router;

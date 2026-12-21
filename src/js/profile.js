@@ -411,3 +411,90 @@ document.addEventListener('DOMContentLoaded', () => {
     loadProfile();
     initProfileMenu();
 });
+
+
+// === Смена пароля ===
+(function initChangePassword() {
+  const modal = document.getElementById('changePasswordModal');
+  const btnOpen = document.getElementById('menuChangePasswordBtn');
+  const closeBtn = document.getElementById('cpClose');
+  const oldInp = document.getElementById('cpOld');
+  const newInp = document.getElementById('cpNew');
+  const repInp = document.getElementById('cpRepeat');
+  const sendBtn = document.getElementById('cpSendCodeBtn');
+  const codeInp = document.getElementById('cpCode');
+  const confirmBtn = document.getElementById('cpConfirmBtn');
+  const step1 = document.getElementById('cpStep1');
+  const step2 = document.getElementById('cpStep2');
+  if (!modal || !btnOpen) return;
+
+  const openModal = () => {
+    modal.classList.add('open');
+    step1.style.display = '';
+    step2.style.display = 'none';
+    oldInp.value = ''; newInp.value = ''; repInp.value = ''; codeInp.value = '';
+    oldInp.focus();
+  };
+  const closeModal = () => modal.classList.remove('open');
+
+  btnOpen.addEventListener('click', (e) => { e.preventDefault(); openModal(); });
+  closeBtn.addEventListener('click', closeModal);
+  modal.addEventListener('click', (e) => { if (e.target === modal) closeModal(); });
+
+  sendBtn.addEventListener('click', async () => {
+    const oldPassword = oldInp.value.trim();
+    const newPassword = newInp.value.trim();
+    const repeat = repInp.value.trim();
+    if (!oldPassword || !newPassword || !repeat) return showToast('Заполните все поля', 'error');
+    if (newPassword.length < 6) return showToast('Новый пароль должен быть не менее 6 символов', 'error');
+    if (newPassword !== repeat) return showToast('Новые пароли не совпадают', 'error');
+
+    sendBtn.disabled = true;
+    sendBtn.textContent = 'Отправка...';
+    try {
+      const token = getToken();
+      const res = await fetch('/api/users/change-password/send-code', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + token },
+        body: JSON.stringify({ oldPassword, newPassword })
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || 'Ошибка отправки кода');
+      showToast(data.message || 'Код отправлен на почту', 'success');
+      step1.style.display = 'none';
+      step2.style.display = '';
+      codeInp.focus();
+    } catch (err) {
+      showToast(err.message, 'error');
+    } finally {
+      sendBtn.disabled = false;
+      sendBtn.textContent = 'Отправить код';
+    }
+  });
+
+  confirmBtn.addEventListener('click', async () => {
+    const code = codeInp.value.trim();
+    const newPassword = newInp.value.trim();
+    if (!code) return showToast('Введите код из письма', 'error');
+
+    confirmBtn.disabled = true;
+    confirmBtn.textContent = 'Сохранение...';
+    try {
+      const token = getToken();
+      const res = await fetch('/api/users/change-password/confirm', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + token },
+        body: JSON.stringify({ code, newPassword })
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || 'Ошибка смены пароля');
+      showToast(data.message || 'Пароль успешно изменён', 'success');
+      closeModal();
+    } catch (err) {
+      showToast(err.message, 'error');
+    } finally {
+      confirmBtn.disabled = false;
+      confirmBtn.textContent = 'Изменить';
+    }
+  });
+})();

@@ -76,6 +76,16 @@
                         <div id="menuEmail" class="pm-card-value">—</div>
                     </div>
 
+                    
+                    <div class="pm-card" style="padding:0; overflow:hidden; margin-top:12px;">
+                        <button id="menuChangePasswordBtn" type="button" style="width:100%;display:flex;align-items:center;justify-content:space-between;padding:14px 16px;background:none;border:none;cursor:pointer;color:#fff;">
+                            <div style="display:flex;align-items:center;gap:12px;">
+                                <i class="fas fa-key" style="color:#00e5ff;width:20px;text-align:center;"></i>
+                                <span style="font-size:15px;font-weight:600;">Изменить пароль</span>
+                            </div>
+                            <i class="fas fa-chevron-right" style="color:#64748b;font-size:12px;"></i>
+                        </button>
+                    </div>
                     <div class="pm-list">
                         <div class="pm-row">
                             <div class="pm-row-left">
@@ -140,5 +150,31 @@
 <div class="toast-container" id="toastContainer"></div>
 
 <script type="module" src="/src/js/profile.js"></script>
+
+    <!-- МОДАЛКА СМЕНЫ ПАРОЛЯ -->
+    <div id="changePasswordModal" class="cp-overlay">
+        <div class="cp-card">
+            <div class="cp-header">
+                <h3 class="cp-title">Изменить пароль</h3>
+                <button id="cpClose" class="cp-close" type="button"><i class="fas fa-times"></i></button>
+            </div>
+            <div id="cpStep1" class="cp-body">
+                <label class="cp-label">Старый пароль</label>
+                <input type="password" id="cpOld" class="cp-input" placeholder="Введите текущий пароль">
+                <label class="cp-label">Новый пароль</label>
+                <input type="password" id="cpNew" class="cp-input" placeholder="Минимум 6 символов">
+                <label class="cp-label">Повторите новый пароль</label>
+                <input type="password" id="cpRepeat" class="cp-input" placeholder="Повторите новый пароль">
+                <button id="cpSendCodeBtn" class="cp-btn" type="button">Отправить код</button>
+            </div>
+            <div id="cpStep2" class="cp-body" style="display:none;">
+                <p class="cp-hint">Код отправлен на вашу почту. Введите его ниже:</p>
+                <label class="cp-label">Код из письма</label>
+                <input type="text" id="cpCode" class="cp-input" placeholder="6-значный код" maxlength="6" inputmode="numeric">
+                <button id="cpConfirmBtn" class="cp-btn" type="button">Изменить</button>
+            </div>
+        </div>
+    </div>
+
 </body>
 </html>
