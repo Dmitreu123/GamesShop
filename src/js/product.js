@@ -383,62 +383,41 @@ function bindEvents() {
     });
 
     // Кнопка «Купить»
-    const buyBtn = document.getElementById('buyBtn');
-    if (buyBtn) {
-        buyBtn.onclick = async () => {
-            if (!isLoggedIn()) {
-                localStorage.setItem('return_to', `/product.html?id=${product.id}`);
-                location.href = '/login.html';
-                return;
-            }
+    // Кнопка «Купить»
+  const buyBtn = document.getElementById('buyBtn');
+  if (buyBtn) {
+    buyBtn.onclick = async () => {
+      if (!isLoggedIn()) {
+        localStorage.setItem('return_to', '/product.html?id=' + product.id);
+        location.href = '/login.html';
+        return;
+      }
 
-// Открываем красивую модалку
-const modal = document.getElementById('buyModal');
-const modalText = document.getElementById('buyModalText');
-// Удаляем старые обработчики, если они были
-const newConfirmBtn = confirmBtn.cloneNode(true);
-confirmBtn.parentNode.replaceChild(newConfirmBtn, confirmBtn);
+      const ok = await (typeof showConfirmModal === 'function' ? showConfirmModal({
+        title: 'Подтверждение покупки',
+        message: `Купить <b>«${escapeHTML(product.title)}»</b> за <b>${formatPrice(product.price)}</b>?<br><span style="color:#8b98a5;font-size:13px;">Деньги будут в блокировке 7 дней до подтверждения получения.</span>`,
+        confirmText: 'Купить',
+        cancelText: 'Отмена',
+        icon: 'fas fa-shopping-cart'
+      }) : Promise.resolve(confirm('Купить товар?')));
 
-newConfirmBtn.onclick = async () => {
-    newConfirmBtn.disabled = true;
-    newConfirmBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Обработка...';
-    
-    try {
-        const newDeal = await deals.create(product.id);
-        
-        // Вместо закрытия показываем успех
-        modalText.innerHTML = `<span style="color:#4caf50; font-size: 16px; font-weight:bold;"><i class="fas fa-check-circle"></i> Успешно!</span><br><br>Перенаправляем в сделку...`;
-        newConfirmBtn.style.display = 'none';
-        
-        setTimeout(() => {
-            modal.style.display = 'none';
-            location.href = '/dashboard.html'; 
-        }, 1500);
+      if (!ok) return;
 
-    } catch (err) {
-        showToast(err.message, 'error');
-        newConfirmBtn.disabled = false;
-        newConfirmBtn.innerHTML = 'Оплатить';
-    }
-};
+      buyBtn.disabled = true;
+      buyBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Оформление...';
+      try {
+        await deals.create(product.id);
+        showToast('Сделка создана! Переходим в «Сделки»...', 'success');
+        setTimeout(() => location.href = '/dashboard.html', 900);
+      } catch (err) {
+        showToast(err.message || 'Ошибка покупки', 'error');
+        buyBtn.disabled = false;
+        buyBtn.innerHTML = '<i class="fas fa-shopping-cart"></i> Купить';
+      }
+    };
+  }
 
-            buyBtn.disabled = true;
-            buyBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Оформление...';
-
-            try {
-                await deals.create(product.id);
-                showToast('Сделка создана! Проверьте вкладку «Сделки»', 'success');
-                setTimeout(() => location.href = '/dashboard.html', 1200);
-            } catch (err) {
-                showToast(err.message, 'error');
-                buyBtn.disabled = false;
-                buyBtn.innerHTML = '<i class="fas fa-shopping-cart"></i> Купить';
-            }
-        };
-    }
-
-// ===== Seller view =====
-if (isOwner) {
+  if (isOwner) {
     document.getElementById('boostBtn')?.addEventListener('click', async () => {
         if (!confirm('Поднять товар в топ?')) return;
         try {

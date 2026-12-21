@@ -114,20 +114,20 @@ window.ban = async (id) => {
 };
 
 window.unban = async (id) => {
-  if (!confirm('Разбанить пользователя?')) return;
+  if (!(await window.adminConfirm('Разбанить пользователя?'))) return;
   await fetch(`/api/admin/users/${id}/unban`, { method: 'POST', headers });
   loadUsers();
 };
 
 window.toggleModerator = async (id, currentRole) => {
   const newRole = currentRole === 'moderator' ? 'user' : 'moderator';
-  if (!confirm(`Сменить роль на ${newRole}?`)) return;
+  if (!(await window.adminConfirm(`Сменить роль на ${newRole}?`))) return;
   await fetch(`/api/admin/users/${id}/role`, { method: 'POST', headers, body: JSON.stringify({ role: newRole }) });
   loadUsers();
 };
 
 window.resolveDispute = async (dealId, winner) => {
-  if (!confirm(`Решить спор в пользу ${winner === 'buyer' ? 'покупателя' : 'продавца'}?`)) return;
+  if (!(await window.adminConfirm(`Решить спор в пользу ${winner === 'buyer' ? 'покупателя' : 'продавца'}?`))) return;
   await fetch(`/api/admin/disputes/${dealId}/resolve`, { method: 'POST', headers, body: JSON.stringify({ winner }) });
   loadDisputes();
 };
@@ -270,4 +270,22 @@ window.closeSupportModal = function() {
     clearInterval(supportInterval);
     supportInterval = null;
   }
+};
+
+window.adminConfirm = function(message, title='Подтвердите действие') {
+  return new Promise((resolve) => {
+    let st = document.getElementById('adminConfirmStyles');
+    if (!st) {
+      st = document.createElement('style'); st.id='adminConfirmStyles';
+      st.textContent = '.ac-overlay{position:fixed;inset:0;background:rgba(0,0,0,.78);backdrop-filter:blur(6px);z-index:99999;display:flex;align-items:center;justify-content:center;padding:16px;box-sizing:border-box}.ac-card{width:100%;max-width:380px;background:#12181c;border:1px solid #263238;border-radius:20px;padding:22px;box-shadow:0 18px 50px rgba(0,0,0,.8),0 0 28px rgba(0,229,255,.12)}.ac-title{margin:0 0 10px;color:#fff;font-size:18px;font-weight:800}.ac-msg{color:#cbd5e1;font-size:14px;line-height:1.45;margin-bottom:20px}.ac-actions{display:flex;gap:10px;justify-content:flex-end}.ac-btn{padding:11px 18px;border-radius:12px;font-size:14px;font-weight:700;cursor:pointer;border:1px solid #263238;background:#1b2329;color:#cbd5e1}.ac-btn.ok{border:none;background:linear-gradient(135deg,#00e5ff,#7b2ff7);color:#061014}';
+      document.head.appendChild(st);
+    }
+    const o = document.createElement('div'); o.className='ac-overlay';
+    o.innerHTML = '<div class="ac-card"><h3 class="ac-title">'+title+'</h3><div class="ac-msg">'+message+'</div><div class="ac-actions"><button class="ac-btn cancel">Отмена</button><button class="ac-btn ok">ОК</button></div></div>';
+    document.body.appendChild(o);
+    const done=(v)=>{o.remove();resolve(v);};
+    o.querySelector('.cancel').onclick=()=>done(false);
+    o.querySelector('.ok').onclick=()=>done(true);
+    o.onclick=(e)=>{if(e.target===o)done(false);};
+  });
 };

@@ -393,12 +393,17 @@ function initProfileMenu() {
     }
 
     // Выход из профиля
-    document.getElementById('menuLogout')?.addEventListener('click', () => {
-        if (confirm('Выйти из профиля?')) {
-            clearAuth();
-            location.href = '/login.html';
-        }
-    });
+    document.getElementById('menuLogout')?.addEventListener('click', async () => {
+    const ok = await (window.showConfirmModal ? window.showConfirmModal({
+      title: 'Выход из профиля',
+      message: 'Вы уверены, что хотите выйти из профиля?',
+      confirmText: 'Выйти',
+      cancelText: 'Отмена',
+      icon: 'fas fa-sign-out-alt',
+      danger: true
+    }) : Promise.resolve(confirm('Выйти из профиля?')));
+    if (ok) { clearAuth(); location.href = '/login.html'; }
+  });
 }
 
 
@@ -406,3 +411,31 @@ document.addEventListener('DOMContentLoaded', () => {
     loadProfile();
     initProfileMenu();
 });
+
+// ==== PUBLIC_PROFILE_MODE ====
+(async function publicProfileMode() {
+  const params = new URLSearchParams(location.search);
+  const viewId = params.get('id');
+  if (!viewId) return;
+  const me = typeof getUser === 'function' ? getUser() : null;
+  if (me && Number(me.id) === Number(viewId)) return;
+  try {
+    const res = await fetch('/api/users/' + viewId);
+    if (!res.ok) return;
+    const u = await res.json();
+    const main = document.querySelector('main') || document.body;
+    document.body.innerHTML = '';
+    const wrap = document.createElement('div');
+    wrap.style.cssText = 'max-width:720px;margin:0 auto;padding:20px 15px 100px;color:#fff;';
+    const initial = (u.username || 'U').charAt(0).toUpperCase();
+    wrap.innerHTML = `<div style="display:flex;align-items:center;gap:12px;margin-bottom:20px;"><a href="/" style="color:#fff;font-size:22px;text-decoration:none;"><i class="fas fa-arrow-left"></i></a><h2 style="margin:0;font-size:20px;">Профиль пользователя</h2></div>
+      <div style="background:#141b20;border:1px solid #263238;border-radius:18px;padding:20px;display:flex;align-items:center;gap:16px;margin-bottom:18px;">
+        <div style="width:76px;height:76px;border-radius:18px;background:linear-gradient(135deg,#00b4d8,#7b2ff7);display:flex;align-items:center;justify-content:center;font-size:30px;font-weight:800;overflow:hidden;flex-shrink:0;">${u.avatar ? '<img src="'+u.avatar+'" style="width:100%;height:100%;object-fit:cover">' : initial}</div>
+        <div><div style="font-size:22px;font-weight:800;">${(u.username||'Пользователь').replace(/</g,'&lt;')}</div>
+        <div style="color:#fbbf24;margin-top:6px;">★ ${Number(u.rating||0).toFixed(1)} <span style="color:#8b98a5;font-size:13px;">(${u.reviews_count||0} отзывов)</span></div>
+        <div style="color:#8b98a5;font-size:13px;margin-top:4px;">На сайте с ${u.created_at ? new Date(u.created_at).toLocaleDateString('ru-RU') : '—'}</div></div>
+      </div>
+      <div style="color:#8b98a5;font-size:14px;">Активных товаров: <b style="color:#00e5ff;">${u.products_active || 0}</b> · Продаж: <b style="color:#10b981;">${u.products_sold || 0}</b></div>`;
+    document.body.appendChild(wrap);
+  } catch(e) { console.error(e); }
+})();

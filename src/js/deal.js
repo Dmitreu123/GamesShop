@@ -356,3 +356,13 @@ function bindEvents() {
 
 // Запуск
 document.addEventListener('DOMContentLoaded', loadDeal);
+
+document.addEventListener('click', (e) => {
+  const card = e.target.closest('.deal-seller-card');
+  if (!card || e.target.closest('a')) return;
+  const deal = window.__currentDeal;
+  if (!deal) return;
+  const partner = deal.partner || {};
+  const pid = partner.id || (deal.is_buyer ? deal.seller_id : deal.buyer_id);
+  if (pid) location.href = '/profile.html?id=' + pid;
+});
