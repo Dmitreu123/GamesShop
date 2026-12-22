@@ -451,7 +451,7 @@ function bindEvents() {
     });
 
     document.getElementById('editBtn')?.addEventListener('click', () => {
-location.href = `/sell.html?edit=${product.id}`;
+location.href = `/edit.html?id=${product.id}`;
     });
 
     document.getElementById('removeBtn')?.addEventListener('click', async () => {
