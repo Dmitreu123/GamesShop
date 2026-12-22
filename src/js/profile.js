@@ -61,6 +61,9 @@ async function loadProfile() {
         }
 
         renderProfile();
+  const menuBtnHeader = document.getElementById('profileMenuBtn');
+  if (menuBtnHeader) menuBtnHeader.style.display = isOwner ? '' : 'none';
+
         loadTabContent();
     } catch (err) {
         renderError(err.message);
@@ -114,9 +117,9 @@ function renderProfile() {
                     </div>
                     <div style="color: #888; font-size: 13px; margin-top: 4px;">На сайте с ${memberSince}</div>
                 </div>
-                <button onclick="document.getElementById('profileMenuBtn').click()" style="background: #1e1e1e; border: 1px solid #333; color: #fff; width: 40px; height: 40px; border-radius: 10px; display: flex; align-items: center; justify-content: center; cursor: pointer;">
+                ${isOwner ? `<button onclick="document.getElementById('profileMenuBtn').click()" style="background: #1e1e1e; border: 1px solid #333; color: #fff; width: 40px; height: 40px; border-radius: 10px; display: flex; align-items: center; justify-content: center; cursor: pointer;">
                     <i class="fas fa-cog"></i>
-                </button>
+                </button>` : ''}
             </div>
 
             <!-- СТАТИСТИКА И БАЛАНС (Пилюли) -->

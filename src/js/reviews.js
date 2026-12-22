@@ -1,4 +1,4 @@
-import '/src/js/auth.js';
+import { getUser } from './auth.js';
 import '/src/js/nav.js';
 import { escapeHTML } from './utils.js';
 
@@ -81,6 +81,17 @@ function ensureControls() {
   });
 }
 
+
+function updateReviewsTitle(uname) {
+  const titleEl = document.getElementById('reviewsTitle');
+  if (!titleEl || !uname) return;
+  const me = typeof getUser === 'function' ? getUser() : null;
+  const isMe = me && me.username && String(me.username).toLowerCase() === String(uname).toLowerCase();
+  const text = isMe ? 'Мои отзывы' : ('Отзывы пользователя ' + uname);
+  titleEl.textContent = text;
+  document.title = text + ' — Games Shop';
+}
+
 async function loadReviews() {
   ensureControls();
   try {
@@ -88,6 +99,7 @@ async function loadReviews() {
     const userData = await userRes.json();
 
     if (userData.user) {
+      updateReviewsTitle(userData.user.username || username);
       const avg = Number(userData.user.rating || 0);
       const count = Number(userData.user.reviews_count || 0);
       const avgEl = document.getElementById('avgRating');
