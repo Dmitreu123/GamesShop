@@ -605,10 +605,13 @@ function bindStepEvents() {
   }
 
   if (state.step === 2) {
-    document.getElementById('sfPhotoInput')?.addEventListener('change', (e) => {
+    document.getElementById('sfPhotoInput')?.addEventListener('change', async (e) => {
       const files = Array.from(e.target.files);
       const free = 10 - state.images.length;
-      state.images.push(...files.slice(0, free));
+      for (const f of files.slice(0, free)) {
+        const compressed = await compressImage(f);
+        state.images.push(compressed);
+      }
       renderStep();
     });
     document.querySelectorAll('.sell-photo-remove').forEach(btn => {
@@ -704,6 +707,12 @@ function prevStep() {
 
 /* -------- Публикация -------- */
 async function publish() {
+  const pubBtn = document.getElementById('sellPublish');
+  if (pubBtn) {
+    pubBtn.disabled = true;
+    pubBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Публикация...';
+  }
+  console.log('[publish] start');
   const uc = isUcCategory();
   const acc = isAccountCategory() || state.category === 'accounts';
 
@@ -769,16 +778,21 @@ async function publish() {
       headers: { Authorization: `Bearer ${getToken()}` },
       body: fd
     });
-    const data = await res.json();
+    console.log('[publish] status:', res.status);
+    const data = await res.json().catch(() => ({}));
     if (!res.ok) throw new Error(data.error || 'Ошибка публикации');
     showToast('Товар опубликован!', 'success');
     closeSellModal();
-    setTimeout(() => location.reload(), 800);
+    setTimeout(() => location.href = '/profile.html', 800);
   } catch (err) {
-    alert('ОШИБКА: ' + err.message);
+    console.error('[publish] error:', err);
+    alert('ОШИБКА ПУБЛИКАЦИИ: ' + err.message);
     showToast(err.message, 'error');
+    if (pubBtn) {
+      pubBtn.disabled = false;
+      pubBtn.innerHTML = '<i class="fas fa-check"></i> Опубликовать';
+    }
   }
-}
 
 /* -------- Edit mode -------- */
 async function loadEditData() {
