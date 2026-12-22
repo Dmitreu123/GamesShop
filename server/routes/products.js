@@ -211,6 +211,7 @@ if (admin) {
   const ucAmount = req.body.uc_amount ? Number(req.body.uc_amount) : null;
   const keysStr = req.body.keys ? String(req.body.keys) : '';
 
+  console.time('product_insert');
   const result = db.prepare(`
 INSERT INTO products
   (seller_id, title, description, price, game, category, subcategory, icon,
@@ -239,6 +240,7 @@ VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, CURRENT_TIMESTAMP)
   );
 
   const productId = result.lastInsertRowid;
+  console.timeEnd('product_insert');
 
   if (req.files && req.files.length > 0) {
     const insertImg = db.prepare('INSERT INTO product_images (product_id, url) VALUES (?, ?)');
