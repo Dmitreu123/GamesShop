@@ -20,7 +20,22 @@ const state = {
     priceTo: '',
     discount: false,
     reviews: false,
-    auto: false
+    auto: false,
+    accountFull: false,
+    levelFrom: '',
+    levelTo: '',
+    ranks: new Set(),
+    weaponsFrom: '',
+    weaponsTo: '',
+    mythicFrom: '',
+    mythicTo: '',
+    carsFrom: '',
+    carsTo: '',
+    metroLevelFrom: '',
+    metroLevelTo: '',
+    bindings: new Set(),
+    metroLogin: '',
+    metroTypes: new Set()
 };
 
 const UC_PRESETS = [10, 60, 120, 180, 325, 385, 660, 985, 1800, 3850, 8100, 16200];
@@ -65,6 +80,37 @@ function getDeliveryTypes(p) {
     if (t.includes('вход') || t.includes('аккаунт')) types.push('account');
     if (!types.length) types.push('id');
     return types;
+}
+
+
+const RANKS = ['Без ранга', 'Бронза', 'Серебро', 'Золото', 'Платина', 'Алмаз', 'Корона', 'AC', 'Ac-мастер', 'Ac-доминатор', 'Завоеватель'];
+const BINDINGS = ['Google Play', 'Huawei', 'VK', 'Facebook', 'Другое'];
+const METRO_TYPES = ['Комплекты', 'Оружие', 'Броня', 'Обвесы', 'Расходники', 'Письма', 'Рюкзаки', 'Другое'];
+
+function isAccountCategory() {
+    const key = String(currentCategory || '').toLowerCase();
+    const title = String(currentCategoryTitle || '').toLowerCase();
+    return key === 'accounts' || title.includes('аккаунт');
+}
+
+function isMetroCategory() {
+    const key = String(currentCategory || '').toLowerCase();
+    const title = String(currentCategoryTitle || '').toLowerCase();
+    return title.includes('metro') || title.includes('метро');
+}
+
+function getAttributes(p) {
+    if (!p) return {};
+    if (p.attributes && typeof p.attributes === 'object') return p.attributes;
+    if (typeof p.attributes === 'string') {
+        try { return JSON.parse(p.attributes); } catch(e) { return {}; }
+    }
+    return {};
+}
+
+function num(v) {
+    const n = Number(v);
+    return isNaN(n) ? null : n;
 }
 
 function isUcCategory() {
@@ -157,6 +203,36 @@ function getFilteredProducts() {
 
     const q = state.search.trim().toLowerCase();
     if (q) list = list.filter(p => String(p.title || '').toLowerCase().includes(q));
+
+
+    if (isAccountCategory()) {
+        const a = getAttributes(p);
+        if (state.accountFull && !a.full_access) return false;
+        const lvl = num(a.level);
+        if (state.levelFrom !== '' && (lvl === null || lvl < Number(state.levelFrom))) return false;
+        if (state.levelTo !== '' && (lvl === null || lvl > Number(state.levelTo))) return false;
+        if (state.ranks.size > 0 && !state.ranks.has(a.rank)) return false;
+        const w = num(a.weapons);
+        if (state.weaponsFrom !== '' && (w === null || w < Number(state.weaponsFrom))) return false;
+        if (state.weaponsTo !== '' && (w === null || w > Number(state.weaponsTo))) return false;
+        const m = num(a.mythic_skins);
+        if (state.mythicFrom !== '' && (m === null || m < Number(state.mythicFrom))) return false;
+        if (state.mythicTo !== '' && (m === null || m > Number(state.mythicTo))) return false;
+        const c = num(a.cars);
+        if (state.carsFrom !== '' && (c === null || c < Number(state.carsFrom))) return false;
+        if (state.carsTo !== '' && (c === null || c > Number(state.carsTo))) return false;
+        const ml = num(a.metro_level);
+        if (state.metroLevelFrom !== '' && (ml === null || ml < Number(state.metroLevelFrom))) return false;
+        if (state.metroLevelTo !== '' && (ml === null || ml > Number(state.metroLevelTo))) return false;
+        if (state.bindings.size > 0 && !state.bindings.has(a.binding)) return false;
+    }
+
+    if (isMetroCategory()) {
+        const a = getAttributes(p);
+        if (state.metroLogin === 'with' && !a.login) return false;
+        if (state.metroLogin === 'without' && a.login) return false;
+        if (state.metroTypes.size > 0 && !state.metroTypes.has(a.type)) return false;
+    }
 
     // Кастомные фильтры — ТОЛЬКО для UC
     if (isUcCategory()) {
@@ -256,8 +332,12 @@ function renderUcChips() {
 
 function updateSheetSections() {
     const uc = isUcCategory();
+    const acc = isAccountCategory();
+    const metro = isMetroCategory();
     document.getElementById('gsUcBlock').classList.toggle('hidden', !uc);
-    document.getElementById('gsSheetTitle').textContent = uc ? `UC · Фильтры` : 'Фильтры';
+    document.getElementById('gsAccountBlock')?.classList.toggle('hidden', !acc);
+    document.getElementById('gsMetroBlock')?.classList.toggle('hidden', !metro);
+    document.getElementById('gsSheetTitle').textContent = acc ? 'Аккаунты' : (metro ? 'Metro Royale' : (uc ? 'UC · Фильтры' : 'Фильтры'));
 }
 
 function updateFilterBadge() {
@@ -397,6 +477,85 @@ function initControls() {
         renderUcChips();
         updateApplyButtonLabel();
     });
+
+    
+    // Чипы Рангов
+    function renderRanksChips() {
+        const el = document.getElementById('gsRanksChips');
+        if (!el) return;
+        el.innerHTML = RANKS.map(r => `<button type="button" class="gs-chip ${state.ranks.has(r) ? 'active' : ''}" data-rank="${r}">${r}</button>`).join('');
+    }
+    function renderBindingsChips() {
+        const el = document.getElementById('gsBindingsChips');
+        if (!el) return;
+        el.innerHTML = BINDINGS.map(r => `<button type="button" class="gs-chip ${state.bindings.has(r) ? 'active' : ''}" data-binding="${r}">${r}</button>`).join('');
+    }
+    function renderMetroTypesChips() {
+        const el = document.getElementById('gsMetroTypesChips');
+        if (!el) return;
+        el.innerHTML = METRO_TYPES.map(r => `<button type="button" class="gs-chip ${state.metroTypes.has(r) ? 'active' : ''}" data-metro-type="${r}">${r}</button>`).join('');
+    }
+    renderRanksChips(); renderBindingsChips(); renderMetroTypesChips();
+
+    // Обработчики чипов
+    document.getElementById('gsRanksChips')?.addEventListener('click', (e) => {
+        const chip = e.target.closest('.gs-chip'); if (!chip) return;
+        const r = chip.dataset.rank;
+        if (state.ranks.has(r)) state.ranks.delete(r); else state.ranks.add(r);
+        chip.classList.toggle('active');
+        updateApplyButtonLabel();
+    });
+    document.getElementById('gsBindingsChips')?.addEventListener('click', (e) => {
+        const chip = e.target.closest('.gs-chip'); if (!chip) return;
+        const r = chip.dataset.binding;
+        if (state.bindings.has(r)) state.bindings.delete(r); else state.bindings.add(r);
+        chip.classList.toggle('active');
+        updateApplyButtonLabel();
+    });
+    document.getElementById('gsMetroTypesChips')?.addEventListener('click', (e) => {
+        const chip = e.target.closest('.gs-chip'); if (!chip) return;
+        const r = chip.dataset.metroType;
+        if (state.metroTypes.has(r)) state.metroTypes.delete(r); else state.metroTypes.add(r);
+        chip.classList.toggle('active');
+        updateApplyButtonLabel();
+    });
+
+    // Тумблеры аккаунтов
+    document.querySelectorAll('.gs-option-row[data-account-toggle]').forEach(row => {
+        row.addEventListener('click', () => {
+            const key = row.dataset.accountToggle;
+            if (key === 'full') state.accountFull = !state.accountFull;
+            row.classList.toggle('checked', state.accountFull);
+            updateApplyButtonLabel();
+        });
+    });
+
+    // Тумблеры Metro
+    document.querySelectorAll('.gs-option-row[data-metro-toggle]').forEach(row => {
+        row.addEventListener('click', () => {
+            const key = row.dataset.metroToggle;
+            const isWith = key === 'withLogin';
+            const current = state.metroLogin;
+            const next = isWith ? (current === 'with' ? '' : 'with') : (current === 'without' ? '' : 'without');
+            state.metroLogin = next;
+            document.querySelectorAll('.gs-option-row[data-metro-toggle]').forEach(r2 => {
+                const k2 = r2.dataset.metroToggle;
+                r2.classList.toggle('checked', (k2 === 'withLogin' && next === 'with') || (k2 === 'withoutLogin' && next === 'without'));
+            });
+            updateApplyButtonLabel();
+        });
+    });
+
+    // Поля диапазонов
+    const bindRange = (id, key) => {
+        const el = document.getElementById(id);
+        if (el) el.addEventListener('input', (e) => { state[key] = e.target.value; updateApplyButtonLabel(); });
+    };
+    bindRange('gsLevelFrom','levelFrom'); bindRange('gsLevelTo','levelTo');
+    bindRange('gsWeaponsFrom','weaponsFrom'); bindRange('gsWeaponsTo','weaponsTo');
+    bindRange('gsMythicFrom','mythicFrom'); bindRange('gsMythicTo','mythicTo');
+    bindRange('gsCarsFrom','carsFrom'); bindRange('gsCarsTo','carsTo');
+    bindRange('gsMetroLevelFrom','metroLevelFrom'); bindRange('gsMetroLevelTo','metroLevelTo');
 
     applyBtn.addEventListener('click', () => {
         updateFilterBadge();

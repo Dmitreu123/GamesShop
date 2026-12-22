@@ -132,6 +132,14 @@
             box-shadow: 0 6px 24px rgba(0,229,255,0.28);
             display: block;
         }
+    
+        .gs-range-row { display:flex; align-items:center; gap:10px; margin-top:8px; }
+        .gs-range-row .gs-price-box { flex:1; }
+        .gs-range-row .gs-price-dash { color:#64748b; }
+        .gs-range-row input { width:100%; background:transparent; border:none; color:#fff; padding:12px 4px; font-size:15px; outline:none; }
+        .gs-sub-label { color:#8b98a5; font-size:12.5px; margin:12px 0 4px; display:block; }
+        .gs-toggles-inline { display:flex; flex-wrap:wrap; gap:8px; margin-top:8px; }
+
     </style>
 </head>
 <body>
@@ -188,6 +196,80 @@
             <button id="gsResetFilters" class="gs-sheet-reset" type="button">Сбросить</button>
             <div id="gsSheetTitle" class="gs-sheet-title">Фильтры</div>
             <button id="gsCloseFilters" class="gs-sheet-close" type="button"><i class="fas fa-times"></i></button>
+        </div>
+
+        
+        <!-- Блок ТОЛЬКО для Аккаунтов -->
+        <div id="gsAccountBlock" class="hidden">
+            <div class="gs-option-row" data-account-toggle="full">
+                <div>
+                    <div class="gs-option-title">Полный доступ</div>
+                    <div class="gs-option-sub">Личный аккаунт с доступом ко всем привязкам</div>
+                </div>
+                <div class="gs-toggle"></div>
+            </div>
+
+            <div class="gs-section-title">Уровень</div>
+            <div class="gs-range-row">
+                <div class="gs-price-box"><input id="gsLevelFrom" type="number" min="0" placeholder="От"></div>
+                <span class="gs-price-dash">—</span>
+                <div class="gs-price-box"><input id="gsLevelTo" type="number" min="0" placeholder="До"></div>
+            </div>
+
+            <div class="gs-section-title">Ранг</div>
+            <div id="gsRanksChips" class="gs-chips"></div>
+
+            <div class="gs-section-title">Прокачиваемые оружия</div>
+            <div class="gs-range-row">
+                <div class="gs-price-box"><input id="gsWeaponsFrom" type="number" min="0" placeholder="От"></div>
+                <span class="gs-price-dash">—</span>
+                <div class="gs-price-box"><input id="gsWeaponsTo" type="number" min="0" placeholder="До"></div>
+            </div>
+
+            <div class="gs-section-title">Мифик скины</div>
+            <div class="gs-range-row">
+                <div class="gs-price-box"><input id="gsMythicFrom" type="number" min="0" placeholder="От"></div>
+                <span class="gs-price-dash">—</span>
+                <div class="gs-price-box"><input id="gsMythicTo" type="number" min="0" placeholder="До"></div>
+            </div>
+
+            <div class="gs-section-title">Спорткары</div>
+            <div class="gs-range-row">
+                <div class="gs-price-box"><input id="gsCarsFrom" type="number" min="0" placeholder="От"></div>
+                <span class="gs-price-dash">—</span>
+                <div class="gs-price-box"><input id="gsCarsTo" type="number" min="0" placeholder="До"></div>
+            </div>
+
+            <div class="gs-section-title">Уровень Metro Royale</div>
+            <div class="gs-range-row">
+                <div class="gs-price-box"><input id="gsMetroLevelFrom" type="number" min="0" placeholder="От"></div>
+                <span class="gs-price-dash">—</span>
+                <div class="gs-price-box"><input id="gsMetroLevelTo" type="number" min="0" placeholder="До"></div>
+            </div>
+
+            <div class="gs-section-title">Основная привязка</div>
+            <div id="gsBindingsChips" class="gs-chips"></div>
+        </div>
+
+        <!-- Блок ТОЛЬКО для Metro Royale -->
+        <div id="gsMetroBlock" class="hidden">
+            <div class="gs-option-row" data-metro-toggle="withLogin">
+                <div>
+                    <div class="gs-option-title">Со входом в аккаунт</div>
+                    <div class="gs-option-sub">Передача предметов со входом в аккаунт</div>
+                </div>
+                <div class="gs-toggle"></div>
+            </div>
+            <div class="gs-option-row" data-metro-toggle="withoutLogin">
+                <div>
+                    <div class="gs-option-title">Без входа в аккаунт</div>
+                    <div class="gs-option-sub">Передача предметов без входа в аккаунт</div>
+                </div>
+                <div class="gs-toggle"></div>
+            </div>
+
+            <div class="gs-section-title">Тип</div>
+            <div id="gsMetroTypesChips" class="gs-chips"></div>
         </div>
 
         <!-- Блок ТОЛЬКО для UC -->

@@ -396,7 +396,8 @@ try {
       FOREIGN KEY (sender_id) REFERENCES users(id)
     );
   `);
-  console.log('[DB] Экстренная миграция завершена');
+  try { db.exec("ALTER TABLE products ADD COLUMN attributes TEXT"); console.log('[DB] Колонка attributes добавлена'); } catch(e) {}
+console.log('[DB] Экстренная миграция завершена');
 } catch (e) {
   console.error('[DB] Ошибка экстренной миграции:', e.message);
 }
