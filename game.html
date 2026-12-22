@@ -11,12 +11,7 @@
     <style>
         .game-header { background: linear-gradient(135deg, #1e1e1e, #121212); padding: 20px; border-radius: 20px; margin-bottom: 20px; border: 1px solid #333; display: flex; align-items: center; gap: 16px; }
         .game-header > div:last-child { min-width: 0; flex: 1; }
-        .game-header-icon {
-            width: 80px !important; height: 80px !important; min-width: 80px !important; max-width: 80px !important;
-            min-height: 80px !important; max-height: 80px !important; flex: 0 0 80px !important; flex-shrink: 0 !important;
-            border-radius: 16px !important; overflow: hidden !important; border: 2px solid #00e5ff;
-            box-shadow: 0 0 20px rgba(0,229,255,0.2); background: #0d1b1d;
-        }
+        .game-header-icon { width: 80px !important; height: 80px !important; min-width: 80px !important; max-width: 80px !important; min-height: 80px !important; max-height: 80px !important; flex: 0 0 80px !important; flex-shrink: 0 !important; border-radius: 16px !important; overflow: hidden !important; border: 2px solid #00e5ff; box-shadow: 0 0 20px rgba(0,229,255,0.2); background: #0d1b1d; }
         .game-header-icon img { width: 100% !important; height: 100% !important; object-fit: cover !important; display: block !important; }
         .game-title { color: #fff; font-size: 24px; margin: 0; line-height: 1.2; word-break: break-word; }
 
@@ -24,52 +19,24 @@
         .gs-search-row { display: flex; gap: 10px; margin-bottom: 12px; }
         .gs-search-wrap { position: relative; flex: 1; }
         .gs-search-wrap i { position: absolute; left: 14px; top: 50%; transform: translateY(-50%); color: #6b7280; font-size: 16px; }
-        .gs-search-input {
-            width: 100%; box-sizing: border-box; padding: 13px 14px 13px 40px;
-            background: #141a1e; border: 1px solid #263238; border-radius: 14px;
-            color: #fff; font-size: 15px; outline: none; transition: border-color .2s;
-        }
+        .gs-search-input { width: 100%; box-sizing: border-box; padding: 13px 14px 13px 40px; background: #141a1e; border: 1px solid #263238; border-radius: 14px; color: #fff; font-size: 15px; outline: none; }
         .gs-search-input:focus { border-color: #00e5ff; box-shadow: 0 0 12px rgba(0,229,255,0.15); }
-        .gs-filter-btn {
-            display: flex; align-items: center; gap: 8px; padding: 0 16px;
-            background: #141a1e; border: 1px solid #263238; border-radius: 14px;
-            color: #00e5ff; font-size: 18px; cursor: pointer; position: relative;
-            transition: .2s;
-        }
+        .gs-filter-btn { display: flex; align-items: center; gap: 8px; padding: 0 16px; background: #141a1e; border: 1px solid #263238; border-radius: 14px; color: #00e5ff; font-size: 18px; cursor: pointer; position: relative; }
         .gs-filter-btn.active { border-color: #00e5ff; box-shadow: 0 0 12px rgba(0,229,255,0.2); background: rgba(0,229,255,0.08); }
-        .gs-filter-badge {
-            position: absolute; top: -6px; right: -6px; min-width: 18px; height: 18px; padding: 0 5px;
-            border-radius: 999px; background: linear-gradient(135deg, #00e5ff, #ff00cc);
-            color: #000; font-size: 11px; font-weight: 800; display: none; align-items: center; justify-content: center;
-        }
+        .gs-filter-badge { position: absolute; top: -6px; right: -6px; min-width: 18px; height: 18px; padding: 0 5px; border-radius: 999px; background: linear-gradient(135deg, #00e5ff, #ff00cc); color: #000; font-size: 11px; font-weight: 800; display: none; align-items: center; justify-content: center; }
         .gs-filter-badge.show { display: flex; }
 
         .gs-sort-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 10px; }
         .gs-total { color: #8b98a5; font-size: 14px; white-space: nowrap; }
         .gs-sort-pills { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 6px; scrollbar-width: none; }
         .gs-sort-pills::-webkit-scrollbar { display: none; }
-        .gs-sort-pill {
-            padding: 8px 14px; border-radius: 12px; background: #151b1f; border: 1px solid #263238;
-            color: #cbd5e1; font-size: 13px; font-weight: 600; cursor: pointer; white-space: nowrap;
-            display: inline-flex; align-items: center; gap: 6px; transition: .2s;
-        }
+        .gs-sort-pill { padding: 8px 14px; border-radius: 12px; background: #151b1f; border: 1px solid #263238; color: #cbd5e1; font-size: 13px; font-weight: 600; cursor: pointer; white-space: nowrap; display: inline-flex; align-items: center; gap: 6px; }
         .gs-sort-pill.active { border-color: #00e5ff; color: #00e5ff; background: rgba(0,229,255,0.1); box-shadow: 0 0 12px rgba(0,229,255,0.12); }
         .gs-sort-pill .arrow { font-size: 11px; }
 
-        .gs-sheet-overlay {
-            position: fixed; inset: 0; background: rgba(0,0,0,0.72); backdrop-filter: blur(4px);
-            z-index: 9998; opacity: 0; pointer-events: none; transition: opacity .25s;
-        }
+        .gs-sheet-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.72); backdrop-filter: blur(4px); z-index: 9998; opacity: 0; pointer-events: none; transition: opacity .25s; }
         .gs-sheet-overlay.open { opacity: 1; pointer-events: auto; }
-        .gs-sheet {
-            position: fixed; left: 0; right: 0; bottom: 0; z-index: 9999;
-            max-height: 88vh; overflow-y: auto; background: #10161a;
-            border-top: 1px solid #263238; border-radius: 24px 24px 0 0;
-            padding: 18px 16px calc(24px + env(safe-area-inset-bottom, 0px));
-            transform: translateY(100%); transition: transform .28s ease;
-            box-shadow: 0 -10px 40px rgba(0,229,255,0.12);
-            box-sizing: border-box;
-        }
+        .gs-sheet { position: fixed; left: 0; right: 0; bottom: 0; z-index: 9999; max-height: 88vh; overflow-y: auto; background: #10161a; border-top: 1px solid #263238; border-radius: 24px 24px 0 0; padding: 18px 16px calc(24px + env(safe-area-inset-bottom, 0px)); transform: translateY(100%); transition: transform .28s ease; box-shadow: 0 -10px 40px rgba(0,229,255,0.12); box-sizing: border-box; }
         .gs-sheet.open { transform: translateY(0); }
         .gs-sheet-handle { width: 44px; height: 4px; background: #334155; border-radius: 999px; margin: 0 auto 14px; }
         .gs-sheet-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px; }
@@ -79,75 +46,32 @@
         .gs-section-title { color: #8b98a5; font-size: 13px; font-weight: 600; margin: 18px 0 10px; text-transform: uppercase; letter-spacing: .4px; }
         .hidden { display: none !important; }
 
-        .gs-option-row {
-            display: flex; align-items: center; justify-content: space-between; padding: 12px 0;
-            border-bottom: 1px solid #1e2930; cursor: pointer;
-        }
+        .gs-option-row { display: flex; align-items: center; justify-content: space-between; padding: 12px 0; border-bottom: 1px solid #1e2930; cursor: pointer; }
         .gs-option-row:last-child { border-bottom: none; }
         .gs-option-title { color: #fff; font-size: 15px; font-weight: 600; }
         .gs-option-sub { color: #7b8794; font-size: 12.5px; margin-top: 3px; }
-        .gs-toggle {
-            width: 46px; height: 26px; border-radius: 999px; background: #2a343c; position: relative;
-            transition: .2s; flex-shrink: 0; margin-left: 12px;
-        }
-        .gs-toggle::after {
-            content: ''; position: absolute; width: 20px; height: 20px; border-radius: 50%;
-            background: #fff; top: 3px; left: 3px; transition: .2s;
-        }
-        .gs-option-row.checked .gs-toggle { background: linear-gradient(135deg, #00e5ff, #7b2ff7); box-shadow: 0 0 12px rgba(0,229,255,0.35); }
+        .gs-toggle { width: 46px; height: 26px; border-radius: 999px; background: #2a343c; position: relative; transition: .2s; flex-shrink: 0; margin-left: 12px; }
+        .gs-toggle::after { content: ''; position: absolute; width: 20px; height: 20px; border-radius: 50%; background: #fff; top: 3px; left: 3px; transition: .2s; }
+        .gs-option-row.checked .gs-toggle { background: linear-gradient(135deg, #00e5ff, #7b2ff7); }
         .gs-option-row.checked .gs-toggle::after { left: 23px; }
 
         .gs-chips { display: flex; flex-wrap: wrap; gap: 8px; }
-        .gs-chip {
-            padding: 9px 14px; border-radius: 12px; background: #182026; border: 1px solid #263238;
-            color: #dbe4eb; font-size: 13.5px; font-weight: 600; cursor: pointer; transition: .2s;
-        }
+        .gs-chip { padding: 9px 14px; border-radius: 12px; background: #182026; border: 1px solid #263238; color: #dbe4eb; font-size: 13.5px; font-weight: 600; cursor: pointer; }
         .gs-chip.active { border-color: #00e5ff; color: #00e5ff; background: rgba(0,229,255,0.12); box-shadow: 0 0 10px rgba(0,229,255,0.18); }
 
         .gs-price-row { display: flex; align-items: center; gap: 10px; }
-        .gs-price-box {
-            flex: 1; display: flex; align-items: center; background: #182026; border: 1px solid #263238;
-            border-radius: 12px; padding: 0 12px;
-        }
-        .gs-price-box input {
-            width: 100%; background: transparent; border: none; color: #fff; padding: 12px 4px;
-            font-size: 15px; outline: none;
-        }
-        .gs-price-box span { color: #8b98a5; font-size: 14px; }
+        .gs-range-row { display: flex; align-items: center; gap: 10px; margin-top: 8px; }
+        .gs-price-box { flex: 1; display: flex; align-items: center; background: #182026; border: 1px solid #263238; border-radius: 12px; padding: 0 12px; }
+        .gs-price-box input { width: 100%; background: transparent; border: none; color: #fff; padding: 12px 4px; font-size: 15px; outline: none; }
         .gs-price-dash { color: #64748b; }
 
-        /* Кнопка строго в потоке, в самом низу шторки */
-        .gs-sheet-apply {
-            position: static !important;
-            margin-top: 24px;
-            width: 100%;
-            padding: 15px;
-            border: none;
-            border-radius: 16px;
-            cursor: pointer;
-            background: linear-gradient(135deg, #00e5ff, #7b2ff7);
-            color: #061014;
-            font-size: 16px;
-            font-weight: 800;
-            box-shadow: 0 6px 24px rgba(0,229,255,0.28);
-            display: block;
-        }
-    
-        .gs-range-row { display:flex; align-items:center; gap:10px; margin-top:8px; }
-        .gs-range-row .gs-price-box { flex:1; }
-        .gs-range-row .gs-price-dash { color:#64748b; }
-        .gs-range-row input { width:100%; background:transparent; border:none; color:#fff; padding:12px 4px; font-size:15px; outline:none; }
-        .gs-sub-label { color:#8b98a5; font-size:12.5px; margin:12px 0 4px; display:block; }
-        .gs-toggles-inline { display:flex; flex-wrap:wrap; gap:8px; margin-top:8px; }
-
+        .gs-sheet-apply { position: static !important; margin-top: 24px; width: 100%; padding: 15px; border: none; border-radius: 16px; cursor: pointer; background: linear-gradient(135deg, #00e5ff, #7b2ff7); color: #061014; font-size: 16px; font-weight: 800; display: block; }
     </style>
 </head>
 <body>
     <header class="container header-inner">
         <a href="/" class="logo"><i class="fas fa-gamepad"></i> <span>Games Shop</span></a>
-        <nav class="nav-actions">
-            <a href="/" style="color: #fff; font-size: 22px; text-decoration: none;"><i class="fas fa-arrow-left"></i></a>
-        </nav>
+        <nav class="nav-actions"><a href="/" style="color: #fff; font-size: 22px; text-decoration: none;"><i class="fas fa-arrow-left"></i></a></nav>
     </header>
 
     <main class="container" style="padding-top: 20px; padding-bottom: 100px;">
@@ -167,16 +91,9 @@
                     <i class="fas fa-search"></i>
                     <input id="gsSearch" class="gs-search-input" type="text" placeholder="Название товара или игры">
                 </div>
-                <button id="gsOpenFilters" class="gs-filter-btn" type="button" title="Фильтры">
-                    <i class="fas fa-sliders-h"></i>
-                    <span id="gsFilterBadge" class="gs-filter-badge">0</span>
-                </button>
+                <button id="gsOpenFilters" class="gs-filter-btn" type="button"><i class="fas fa-sliders-h"></i><span id="gsFilterBadge" class="gs-filter-badge">0</span></button>
             </div>
-
-            <div class="gs-sort-row">
-                <div id="gsTotal" class="gs-total">Всего 0 товаров</div>
-            </div>
-
+            <div class="gs-sort-row"><div id="gsTotal" class="gs-total">Всего 0 товаров</div></div>
             <div class="gs-sort-pills">
                 <button class="gs-sort-pill active" data-sort="default">По умолчанию</button>
                 <button class="gs-sort-pill" data-sort="price">Цена <span class="arrow">↕</span></button>
@@ -188,7 +105,6 @@
         <div id="gameProductsGrid" class="product-grid"></div>
     </main>
 
-    <!-- Шторка фильтров -->
     <div id="gsSheetOverlay" class="gs-sheet-overlay"></div>
     <div id="gsSheet" class="gs-sheet">
         <div class="gs-sheet-handle"></div>
@@ -198,146 +114,47 @@
             <button id="gsCloseFilters" class="gs-sheet-close" type="button"><i class="fas fa-times"></i></button>
         </div>
 
-        
-        <!-- Блок ТОЛЬКО для Аккаунтов -->
-        <div id="gsAccountBlock" class="hidden">
-            <div class="gs-option-row" data-account-toggle="full">
-                <div>
-                    <div class="gs-option-title">Полный доступ</div>
-                    <div class="gs-option-sub">Личный аккаунт с доступом ко всем привязкам</div>
-                </div>
-                <div class="gs-toggle"></div>
-            </div>
-
-            <div class="gs-section-title">Уровень</div>
-            <div class="gs-range-row">
-                <div class="gs-price-box"><input id="gsLevelFrom" type="number" min="0" placeholder="От"></div>
-                <span class="gs-price-dash">—</span>
-                <div class="gs-price-box"><input id="gsLevelTo" type="number" min="0" placeholder="До"></div>
-            </div>
-
-            <div class="gs-section-title">Ранг</div>
-            <div id="gsRanksChips" class="gs-chips"></div>
-
-            <div class="gs-section-title">Прокачиваемые оружия</div>
-            <div class="gs-range-row">
-                <div class="gs-price-box"><input id="gsWeaponsFrom" type="number" min="0" placeholder="От"></div>
-                <span class="gs-price-dash">—</span>
-                <div class="gs-price-box"><input id="gsWeaponsTo" type="number" min="0" placeholder="До"></div>
-            </div>
-
-            <div class="gs-section-title">Мифик скины</div>
-            <div class="gs-range-row">
-                <div class="gs-price-box"><input id="gsMythicFrom" type="number" min="0" placeholder="От"></div>
-                <span class="gs-price-dash">—</span>
-                <div class="gs-price-box"><input id="gsMythicTo" type="number" min="0" placeholder="До"></div>
-            </div>
-
-            <div class="gs-section-title">Спорткары</div>
-            <div class="gs-range-row">
-                <div class="gs-price-box"><input id="gsCarsFrom" type="number" min="0" placeholder="От"></div>
-                <span class="gs-price-dash">—</span>
-                <div class="gs-price-box"><input id="gsCarsTo" type="number" min="0" placeholder="До"></div>
-            </div>
-
-            <div class="gs-section-title">Уровень Metro Royale</div>
-            <div class="gs-range-row">
-                <div class="gs-price-box"><input id="gsMetroLevelFrom" type="number" min="0" placeholder="От"></div>
-                <span class="gs-price-dash">—</span>
-                <div class="gs-price-box"><input id="gsMetroLevelTo" type="number" min="0" placeholder="До"></div>
-            </div>
-
-            <div class="gs-section-title">Основная привязка</div>
-            <div id="gsBindingsChips" class="gs-chips"></div>
-        </div>
-
-        <!-- Блок ТОЛЬКО для Metro Royale -->
-        <div id="gsMetroBlock" class="hidden">
-            <div class="gs-option-row" data-metro-toggle="withLogin">
-                <div>
-                    <div class="gs-option-title">Со входом в аккаунт</div>
-                    <div class="gs-option-sub">Передача предметов со входом в аккаунт</div>
-                </div>
-                <div class="gs-toggle"></div>
-            </div>
-            <div class="gs-option-row" data-metro-toggle="withoutLogin">
-                <div>
-                    <div class="gs-option-title">Без входа в аккаунт</div>
-                    <div class="gs-option-sub">Передача предметов без входа в аккаунт</div>
-                </div>
-                <div class="gs-toggle"></div>
-            </div>
-
-            <div class="gs-section-title">Тип</div>
-            <div id="gsMetroTypesChips" class="gs-chips"></div>
-        </div>
-
-        <!-- Блок ТОЛЬКО для UC -->
         <div id="gsUcBlock" class="hidden">
             <div class="gs-section-title">Способ получения</div>
-            <div class="gs-option-row" data-delivery="id">
-                <div>
-                    <div class="gs-option-title">По ID игрока</div>
-                    <div class="gs-option-sub">Донат по ID (без входа в аккаунт)</div>
-                </div>
-                <div class="gs-toggle"></div>
-            </div>
-            <div class="gs-option-row" data-delivery="promo">
-                <div>
-                    <div class="gs-option-title">Промокод</div>
-                    <div class="gs-option-sub">Активация подарочной карты (без входа)</div>
-                </div>
-                <div class="gs-toggle"></div>
-            </div>
-            <div class="gs-option-row" data-delivery="account">
-                <div>
-                    <div class="gs-option-title">Вход в аккаунт</div>
-                    <div class="gs-option-sub">Донат со входом в аккаунт</div>
-                </div>
-                <div class="gs-toggle"></div>
-            </div>
-
+            <div class="gs-option-row" data-delivery="id"><div><div class="gs-option-title">По ID игрока</div><div class="gs-option-sub">Донат по ID (без входа в аккаунт)</div></div><div class="gs-toggle"></div></div>
+            <div class="gs-option-row" data-delivery="promo"><div><div class="gs-option-title">Промокод</div><div class="gs-option-sub">Активация подарочной карты (без входа)</div></div><div class="gs-toggle"></div></div>
+            <div class="gs-option-row" data-delivery="account"><div><div class="gs-option-title">Вход в аккаунт</div><div class="gs-option-sub">Донат со входом в аккаунт</div></div><div class="gs-toggle"></div></div>
             <div class="gs-section-title">Количество UC</div>
             <div id="gsUcChips" class="gs-chips"></div>
         </div>
 
-        <!-- Цена (для всех) -->
-        <div class="gs-section-title">Цена</div>
-        <div class="gs-price-row">
-            <div class="gs-price-box">
-                <input id="gsPriceFrom" type="number" min="0" placeholder="От">
-                <span>₽</span>
-            </div>
-            <span class="gs-price-dash">—</span>
-            <div class="gs-price-box">
-                <input id="gsPriceTo" type="number" min="0" placeholder="До">
-                <span>₽</span>
-            </div>
+        <div id="gsAccountBlock" class="hidden">
+            <div class="gs-option-row" data-account-toggle="full"><div><div class="gs-option-title">Полный доступ</div><div class="gs-option-sub">Личный аккаунт с доступом ко всем привязкам</div></div><div class="gs-toggle"></div></div>
+            <div class="gs-section-title">Уровень</div>
+            <div class="gs-range-row"><div class="gs-price-box"><input id="gsLevelFrom" type="number" min="0" placeholder="От 1"></div><span class="gs-price-dash">—</span><div class="gs-price-box"><input id="gsLevelTo" type="number" min="0" placeholder="До 100"></div></div>
+            <div class="gs-section-title">Ранг</div>
+            <div id="gsRanksChips" class="gs-chips"></div>
+            <div class="gs-section-title">Прокачиваемые оружия</div>
+            <div class="gs-range-row"><div class="gs-price-box"><input id="gsWeaponsFrom" type="number" min="0" placeholder="От 0"></div><span class="gs-price-dash">—</span><div class="gs-price-box"><input id="gsWeaponsTo" type="number" min="0" placeholder="До 200"></div></div>
+            <div class="gs-section-title">Мифик скины</div>
+            <div class="gs-range-row"><div class="gs-price-box"><input id="gsMythicFrom" type="number" min="0" placeholder="От 0"></div><span class="gs-price-dash">—</span><div class="gs-price-box"><input id="gsMythicTo" type="number" min="0" placeholder="До 1000"></div></div>
+            <div class="gs-section-title">Спорткары</div>
+            <div class="gs-range-row"><div class="gs-price-box"><input id="gsCarsFrom" type="number" min="0" placeholder="От 0"></div><span class="gs-price-dash">—</span><div class="gs-price-box"><input id="gsCarsTo" type="number" min="0" placeholder="До 100"></div></div>
+            <div class="gs-section-title">Уровень Metro Royale</div>
+            <div class="gs-range-row"><div class="gs-price-box"><input id="gsMetroLevelFrom" type="number" min="0" placeholder="От 0"></div><span class="gs-price-dash">—</span><div class="gs-price-box"><input id="gsMetroLevelTo" type="number" min="0" placeholder="До 30"></div></div>
+            <div class="gs-section-title">Основная привязка</div>
+            <div id="gsBindingsChips" class="gs-chips"></div>
         </div>
 
-        <!-- Доп фильтры (для всех) -->
+        <div id="gsMetroBlock" class="hidden">
+            <div class="gs-option-row" data-metro-toggle="withLogin"><div><div class="gs-option-title">Со входом в аккаунт</div><div class="gs-option-sub">Передача предметов со входом</div></div><div class="gs-toggle"></div></div>
+            <div class="gs-option-row" data-metro-toggle="withoutLogin"><div><div class="gs-option-title">Без входа в аккаунт</div><div class="gs-option-sub">Передача предметов без входа</div></div><div class="gs-toggle"></div></div>
+            <div class="gs-section-title">Тип</div>
+            <div id="gsMetroTypesChips" class="gs-chips"></div>
+        </div>
+
+        <div class="gs-section-title">Цена</div>
+        <div class="gs-price-row"><div class="gs-price-box"><input id="gsPriceFrom" type="number" min="0" placeholder="От"><span>₽</span></div><span class="gs-price-dash">—</span><div class="gs-price-box"><input id="gsPriceTo" type="number" min="0" placeholder="До"><span>₽</span></div></div>
+
         <div class="gs-section-title">Дополнительно</div>
-        <div class="gs-option-row" data-toggle="discount">
-            <div>
-                <div class="gs-option-title"><span style="color:#ff4d8d;">-%</span> По скидке</div>
-                <div class="gs-option-sub">Только товары со скидкой</div>
-            </div>
-            <div class="gs-toggle"></div>
-        </div>
-        <div class="gs-option-row" data-toggle="reviews">
-            <div>
-                <div class="gs-option-title"><span style="color:#00e5ff;">★</span> С отзывами</div>
-                <div class="gs-option-sub">Только товары с отзывами</div>
-            </div>
-            <div class="gs-toggle"></div>
-        </div>
-        <div class="gs-option-row" data-toggle="auto">
-            <div>
-                <div class="gs-option-title"><i class="fas fa-bolt" style="color:#c084fc;"></i> Автовыдача</div>
-                <div class="gs-option-sub">Моментальная выдача после оплаты</div>
-            </div>
-            <div class="gs-toggle"></div>
-        </div>
+        <div class="gs-option-row" data-toggle="discount"><div><div class="gs-option-title"><span style="color:#ff4d8d;">-%</span> По скидке</div><div class="gs-option-sub">Только товары со скидкой</div></div><div class="gs-toggle"></div></div>
+        <div class="gs-option-row" data-toggle="reviews"><div><div class="gs-option-title"><span style="color:#00e5ff;">★</span> С отзывами</div><div class="gs-option-sub">Только товары с отзывами</div></div><div class="gs-toggle"></div></div>
+        <div class="gs-option-row" data-toggle="auto"><div><div class="gs-option-title"><i class="fas fa-bolt" style="color:#c084fc;"></i> Автовыдача</div><div class="gs-option-sub">Моментальная выдача после оплаты</div></div><div class="gs-toggle"></div></div>
 
         <button id="gsApplyFilters" class="gs-sheet-apply" type="button">Показать товары</button>
     </div>

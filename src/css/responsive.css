@@ -812,3 +812,16 @@ body.no-bottom-nav .bottom-nav {
     line-height: 1.2 !important;
 }
 .acc-grid .sell-input { margin-top: 0 !important; }
+
+/* === ACCOUNT GRID ALIGN & PROGRESS LINE === */
+.acc-grid { align-items: start !important; }
+.acc-grid > div { display: flex !important; flex-direction: column !important; }
+.acc-grid .sell-label {
+  min-height: 38px !important;
+  display: flex !important;
+  align-items: flex-end !important;
+  margin-bottom: 6px !important;
+  line-height: 1.2 !important;
+}
+.acc-grid .sell-input { margin-top: 0 !important; }
+.sell-progress-line { display: none !important; }
