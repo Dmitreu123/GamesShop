@@ -134,25 +134,30 @@ router.get('/:id/private', authRequired, (req, res) => {
   const product = productsRepo.byId(Number(req.params.id));
   if (!product) return res.status(404).json({ error: 'Товар не найден' });
 
-  const deal = db.prepare(`
-    SELECT id, status FROM deals
-    WHERE product_id = ? AND buyer_id = ?
-    ORDER BY id DESC LIMIT 1
-  `).get(product.id, req.user.id);
-
-  if (!deal) return res.status(403).json({ error: 'Нет доступа к данным товара' });
-  if (deal.status === 'cancelled') return res.status(403).json({ error: 'Сделка отменена' });
+  const isOwner = product.seller_id === req.user.id;
+  if (!isOwner) {
+    const deal = db.prepare(
+      'SELECT id, status FROM deals WHERE product_id = ? AND buyer_id = ? ORDER BY id DESC LIMIT 1'
+    ).get(product.id, req.user.id);
+    if (!deal) return res.status(403).json({ error: 'Нет доступа к данным товара' });
+    if (deal.status === 'cancelled') return res.status(403).json({ error: 'Сделка отменена' });
+  }
 
   res.json({
-    login:         product.login,
-    password:      product.password,
-    account_id:    product.account_id,
-    comment:       product.comment,
-    transfer_type: product.transfer_type
+    login: product.login || '',
+    password: product.password || '',
+    account_id: product.account_id || '',
+    comment: product.comment || '',
+    transfer_type: product.transfer_type || '',
+    keys: product.keys || '',
+    uc_amount: product.uc_amount ?? null,
+    attributes: product.attributes || '{}',
+    category: product.category || '',
+    subcategory: product.subcategory || '',
+    old_price: product.old_price ?? null,
+    price: product.price
   });
 });
-
-/* ---------- POST /api/products — создать товар ---------- */
 
 router.post('/', authRequired, upload.array('images', 10), (req, res) => {
 const {
@@ -371,55 +376,70 @@ router.put('/:id', authRequired, upload.array('images'), (req, res) => {
   if (!product) return res.status(404).json({ error: 'Товар не найден' });
   if (product.seller_id !== req.user.id) return res.status(403).json({ error: 'Нет доступа' });
 
-  const { title, description, price, subcategory, transfer_type, login, password, account_id, comment } = req.body;
-  const newPrice = Number(price);
+  const {
+    title, description, price, subcategory, category, transfer_type,
+    login, password, account_id, comment, uc_amount, keys, attributes
+  } = req.body || {};
 
-  // Проверка цены (нельзя завышать)
-  const maxPrice = product.old_price || product.price; 
+  const newPrice = Number(price);
+  if (!title || !newPrice) return res.status(400).json({ error: 'Заполните обязательные поля' });
+
+  const maxPrice = Number(product.old_price || product.price);
   if (newPrice > maxPrice) {
     return res.status(400).json({ error: `Нельзя завышать цену. Максимальная: ${maxPrice} ₽` });
   }
 
-  // Если цена снижена, записываем старую цену в old_price
-  let finalOldPrice = product.old_price;
+  let finalOldPrice = product.old_price || null;
   if (newPrice < maxPrice && !product.old_price) {
-      finalOldPrice = maxPrice;
+    finalOldPrice = maxPrice;
   }
 
+  const attributesJson = attributes !== undefined
+    ? (typeof attributes === 'string' ? attributes : JSON.stringify(attributes))
+    : (product.attributes || '{}');
+
+  const ucAmount = uc_amount !== undefined && uc_amount !== ''
+    ? Number(uc_amount)
+    : (uc_amount === '' ? null : (product.uc_amount ?? null));
+
+  const keysStr = keys !== undefined ? String(keys) : (product.keys || '');
+
   db.prepare(`
-    UPDATE products
-    SET title = ?, description = ?, price = ?, old_price = ?, subcategory = ?,
-        transfer_type = ?, login = ?, password = ?, account_id = ?, comment = ?
+    UPDATE products SET
+      title = ?, description = ?, price = ?, old_price = ?, subcategory = ?, category = ?,
+      transfer_type = ?, login = ?, password = ?, account_id = ?, comment = ?,
+      uc_amount = ?, keys = ?, attributes = ?
     WHERE id = ?
   `).run(
     title || product.title,
-    description || '',
+    description !== undefined ? description : (product.description || ''),
     newPrice,
     finalOldPrice,
-    subcategory || '',
-    transfer_type || product.transfer_type,
-    login || '',
-    password || '',
-    account_id || '',
-    comment || '',
+    subcategory !== undefined ? subcategory : (product.subcategory || ''),
+    category !== undefined ? category : (product.category || ''),
+    transfer_type !== undefined ? transfer_type : (product.transfer_type || 'full'),
+    login !== undefined ? login : (product.login || ''),
+    password !== undefined ? password : (product.password || ''),
+    account_id !== undefined ? account_id : (product.account_id || ''),
+    comment !== undefined ? comment : (product.comment || ''),
+    ucAmount,
+    keysStr,
+    attributesJson,
     productId
   );
 
-  // Обработка новых картинок
   if (req.files && req.files.length > 0) {
-      // Удаляем старые картинки из базы (физически файлы можно оставить)
-      db.prepare("DELETE FROM product_images WHERE product_id = ?").run(productId);
-      
-      // Добавляем новые
-      const insertImg = db.prepare("INSERT INTO product_images (product_id, url) VALUES (?, ?)");
-      req.files.forEach(file => {
-          insertImg.run(productId, `/uploads/${file.filename}`);
-      });
+    db.prepare("DELETE FROM product_images WHERE product_id = ?").run(productId);
+    const insertImg = db.prepare("INSERT INTO product_images (product_id, url) VALUES (?, ?)");
+    req.files.forEach(file => {
+      insertImg.run(productId, `/uploads/${file.filename}`);
+    });
   }
 
-  res.json(productsRepo.byId(productId));
+  const updated = productsRepo.byId(productId);
+  updated.images = getImages(productId);
+  res.json(updated);
 });
-
 
 router.delete('/:id', authRequired, (req, res) => {
   const product = productsRepo.byId(Number(req.params.id));
