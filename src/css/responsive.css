@@ -796,3 +796,19 @@ body.no-bottom-nav .bottom-nav {
 /* === SETTINGS FOOTER RAISE === */
 .profile-menu-panel.pm-clean { max-height: 82vh !important; }
 .pm-footer { padding: 12px 20px 14px !important; }
+
+/* === SELL FORM FIXES === */
+/* Убираем линию справа от 5-го шага */
+.sell-progress-line { display: none !important; }
+
+/* Ровная сетка характеристик аккаунта (лейблы в 2 строки не сдвигают инпуты) */
+.acc-grid { align-items: start !important; }
+.acc-grid > div { display: flex !important; flex-direction: column !important; }
+.acc-grid .sell-label {
+    min-height: 38px !important;
+    display: flex !important;
+    align-items: flex-end !important;
+    margin-bottom: 6px !important;
+    line-height: 1.2 !important;
+}
+.acc-grid .sell-input { margin-top: 0 !important; }
