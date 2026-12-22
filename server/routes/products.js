@@ -232,7 +232,10 @@ VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, CURRENT_TIMESTAMP)
     account_id || '',
     comment || '',
     wantPremium ? 1 : 0,
-    wantAuto ? 1 : 0
+    wantAuto ? 1 : 0,
+    attributesJson,
+    ucAmount,
+    keysStr
   );
 
   const productId = result.lastInsertRowid;
