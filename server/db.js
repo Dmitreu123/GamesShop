@@ -456,3 +456,7 @@ try {
 } catch (e) {
   console.error('[DB] Ошибка категорий PUBG:', e.message);
 }
+
+try { db.exec("ALTER TABLE products ADD COLUMN uc_amount INTEGER"); console.log('[DB] Добавлена колонка uc_amount'); } catch(e) {}
+
+try { db.exec("ALTER TABLE products ADD COLUMN keys TEXT"); console.log('[DB] Добавлена колонка keys'); } catch(e) {}

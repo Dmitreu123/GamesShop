@@ -206,12 +206,17 @@ if (admin) {
 }
 }
 
+  const attributesRaw = req.body.attributes;
+  const attributesJson = typeof attributesRaw === 'string' ? attributesRaw : JSON.stringify(attributesRaw || {});
+  const ucAmount = req.body.uc_amount ? Number(req.body.uc_amount) : null;
+  const keysStr = req.body.keys ? String(req.body.keys) : '';
+
   const result = db.prepare(`
 INSERT INTO products
   (seller_id, title, description, price, game, category, subcategory, icon,
    transfer_type, login, password, account_id, comment,
-   is_premium, auto_boost, last_boosted_at)
-VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, CURRENT_TIMESTAMP)
+   is_premium, auto_boost, attributes, uc_amount, keys, last_boosted_at)
+VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, CURRENT_TIMESTAMP)
   `).run(
     req.user.id,
     title,
