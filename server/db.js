@@ -423,10 +423,10 @@ try {
     const games = ['pubg', 'brawl', 'standoff2', 'roblox', 'minecraft', 'cs2', 'dota2', 'valorant', 'rust', 'apex'];
     
     for (const g of games) {
-      insert.run(g, 'Аккаунты', 'fas fa-user', 15, '#3b82f6');
-      insert.run(g, 'Игровая валюта', 'fas fa-coins', 10, '#f59e0b');
-      insert.run(g, 'Бусты', 'fas fa-rocket', 15, '#f97316');
-      insert.run(g, 'Услуги', 'fas fa-hands-helping', 15, '#06b6d4');
+      insert.run(g, 'Аккаунты', 'fas fa-user', 5, '#3b82f6');
+      insert.run(g, 'Игровая валюта', 'fas fa-coins', 5, '#f59e0b');
+      insert.run(g, 'Бусты', 'fas fa-rocket', 5, '#f97316');
+      insert.run(g, 'Услуги', 'fas fa-hands-helping', 5, '#06b6d4');
     }
     console.log('[DB] Категории для всех игр успешно добавлены');
   }
@@ -440,16 +440,16 @@ try {
   const insert = db.prepare("INSERT INTO game_categories (game_id, title, icon, commission, color) VALUES (?, ?, ?, ?, ?)");
   const cats = [
     ['UC', 'fas fa-coins', 5, '#f59e0b'],
-    ['Аккаунты', 'fas fa-user-circle', 15, '#3b82f6'],
-    ['Metro Royale', 'fas fa-map', 15, '#10b981'],
-    ['Акции', 'fas fa-tags', 15, '#ef4444'],
-    ['Сопровождение', 'fas fa-user-shield', 15, '#8b5cf6'],
-    ['Аренда', 'fas fa-clock', 15, '#f97316'],
-    ['Популярность', 'fas fa-fire', 15, '#dc2626'],
-    ['Другое', 'fas fa-ellipsis-h', 15, '#6b7280'],
-    ['Услуги', 'fas fa-hands-helping', 15, '#06b6d4'],
-    ['Буст', 'fas fa-rocket', 15, '#ec4899'],
-    ['Дизайн', 'fas fa-paint-brush', 15, '#a855f7']
+    ['Аккаунты', 'fas fa-user-circle', 5, '#3b82f6'],
+    ['Metro Royale', 'fas fa-map', 5, '#10b981'],
+    ['Акции', 'fas fa-tags', 5, '#ef4444'],
+    ['Сопровождение', 'fas fa-user-shield', 5, '#8b5cf6'],
+    ['Аренда', 'fas fa-clock', 5, '#f97316'],
+    ['Популярность', 'fas fa-fire', 5, '#dc2626'],
+    ['Другое', 'fas fa-ellipsis-h', 5, '#6b7280'],
+    ['Услуги', 'fas fa-hands-helping', 5, '#06b6d4'],
+    ['Буст', 'fas fa-rocket', 5, '#ec4899'],
+    ['Дизайн', 'fas fa-paint-brush', 5, '#a855f7']
   ];
   for (const c of cats) { insert.run('pubg', c[0], c[1], c[2], c[3]); }
   console.log('[DB] Категории PUBG обновлены');

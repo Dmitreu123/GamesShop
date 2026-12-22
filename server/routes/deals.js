@@ -5,7 +5,7 @@ import { authRequired } from '../auth.js';
 import { completeDeal, autoConfirmDate } from '../escrow.js';
 
 const router = Router();
-const COMMISSION_RATE = 0.15;
+const COMMISSION_RATE = 0.05;
 
 router.post('/', authRequired, (req, res) => {
   const { product_id } = req.body;
