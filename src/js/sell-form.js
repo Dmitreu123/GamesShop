@@ -21,6 +21,33 @@ const UC_PRESETS = [
 
 const ACCOUNT_RANKS = ['Без ранга','Бронза','Серебро','Золото','Платина','Алмаз','Корона','AC','Ac-мастер','Ac-доминатор','Завоеватель'];
 const ACCOUNT_BINDINGS = ['Google Play','Huawei','VK','Facebook','Другое'];
+
+function compressImage(file, maxSide = 1600, quality = 0.8) {
+  return new Promise((resolve) => {
+    if (!file || !file.type || !file.type.startsWith('image/')) return resolve(file);
+    const img = new Image();
+    const url = URL.createObjectURL(file);
+    img.onload = () => {
+      URL.revokeObjectURL(url);
+      let w = img.width, h = img.height;
+      if (w > maxSide || h > maxSide) {
+        if (w > h) { h = Math.round(h * maxSide / w); w = maxSide; }
+        else { w = Math.round(w * maxSide / h); h = maxSide; }
+      }
+      const canvas = document.createElement('canvas');
+      canvas.width = w; canvas.height = h;
+      const ctx = canvas.getContext('2d');
+      ctx.drawImage(img, 0, 0, w, h);
+      canvas.toBlob((blob) => {
+        if (!blob) return resolve(file);
+        resolve(new File([blob], (file.name || 'photo').replace(/\.\w+$/, '.jpg'), { type: 'image/jpeg' }));
+      }, 'image/jpeg', quality);
+    };
+    img.onerror = () => { URL.revokeObjectURL(url); resolve(file); };
+    img.src = url;
+  });
+}
+
 const METRO_TYPES = ['Комплекты','Оружие','Броня','Обвесы','Расходники','Письма','Рюкзаки','Другое'];
 
 let state = {
