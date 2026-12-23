@@ -852,3 +852,34 @@ body.no-bottom-nav .bottom-nav {
   box-sizing: border-box !important;
   white-space: nowrap !important;
 }
+
+/* === DISCOUNT BADGE NEON SITE STYLE === */
+.product-card .product-badge.discount-badge,
+.product-card .discount-badge {
+  background: rgba(255, 59, 92, 0.14) !important;
+  border: 1px solid #ff4d6d !important;
+  outline: none !important;
+  color: #ff6b81 !important;
+  box-shadow: 0 0 10px rgba(255, 59, 92, 0.25) !important;
+  padding: 4px 9px !important;
+  border-radius: 8px !important;
+  font-size: 12px !important;
+  font-weight: 800 !important;
+  line-height: 1 !important;
+  position: absolute !important;
+  top: 10px !important;
+  left: 10px !important;
+  right: auto !important;
+  width: auto !important;
+  max-width: max-content !important;
+  z-index: 10 !important;
+  margin: 0 !important;
+  white-space: nowrap !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+}
+/* Убираем возможный голубой бордер/тень от общего .product-badge */
+.product-badge {
+  border-color: transparent !important;
+}
