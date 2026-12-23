@@ -972,3 +972,51 @@ body.no-bottom-nav .bottom-nav {
 .profile-product-price .price-value.no-discount { color: #e5e7eb !important; }
 /* Чтобы нижнее меню не перекрывало цены */
 body { padding-bottom: 90px !important; }
+
+/* === PROFILE IMAGE ABOVE ICON === */
+.profile-product-image { position: relative !important; overflow: hidden !important; }
+.profile-product-image img {
+  position: absolute !important; inset: 0 !important;
+  width: 100% !important; height: 100% !important;
+  object-fit: cover !important; display: block !important;
+  z-index: 5 !important;
+}
+.profile-product-image .profile-product-icon {
+  position: relative !important; z-index: 1 !important;
+}
+
+/* === PRICE COLORS: WHITE NORMAL / RED DISCOUNT === */
+.product-card .product-price .price-value,
+.profile-product-price .price-value {
+  color: #ffffff !important;
+  font-weight: 800 !important;
+}
+.product-card .product-price:has(.price-old) .price-value,
+.profile-product-price:has(.price-old) .price-value {
+  color: #ff4d6d !important;
+}
+.product-card .price-old,
+.profile-product-price .price-old {
+  color: #64748b !important;
+  text-decoration: line-through !important;
+  font-size: 12px !important;
+}
+.product-card .price-discount,
+.profile-product-price .price-discount {
+  background: #059669 !important; color: #fff !important;
+  font-size: 11px !important; font-weight: 700 !important;
+  padding: 2px 6px !important; border-radius: 6px !important;
+}
+
+/* === FIX PRICE CLIPPING ON MAIN CARDS === */
+.product-card {
+  padding-bottom: 16px !important;
+  overflow: visible !important;
+  margin-bottom: 10px !important;
+}
+.product-card .product-price {
+  display: flex !important; align-items: center !important;
+  gap: 6px !important; flex-wrap: wrap !important;
+  line-height: 1.25 !important; padding-bottom: 6px !important;
+}
+body { padding-bottom: 95px !important; }
