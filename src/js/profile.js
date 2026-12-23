@@ -283,11 +283,13 @@ function renderProducts(list) {
         const categoryName = p.category === 'accounts' ? 'Аккаунт' :
           (p.category === 'uc' ? 'Валюта' :
           (p.category === 'boosts' ? 'Буст' : 'Услуга'));
+        const bgStyle = imgSrc
+          ? `background-image:url('${escapeHTML(imgSrc)}') !important; background-size:cover !important; background-position:center !important;`
+          : '';
         return `
         <a href="/product.html?id=${p.product_id || p.id}" class="profile-product-card">
-          <div class="profile-product-image">
-            <div class="profile-product-icon"><i class="${p.icon || 'fas fa-box'}"></i></div>
-            ${imgSrc ? `<img src="${escapeHTML(imgSrc)}" alt="" onerror="this.remove()">` : ''}
+          <div class="profile-product-image" style="${bgStyle}">
+            ${!imgSrc ? `<div class="profile-product-icon"><i class="${p.icon || 'fas fa-box'}"></i></div>` : ''}
             ${p.is_premium ? '<div class="profile-product-premium">🚀</div>' : ''}
             ${p.views ? `<div class="profile-product-views"><i class="fas fa-eye"></i> ${p.views}</div>` : ''}
           </div>
@@ -297,7 +299,7 @@ function renderProducts(list) {
           </div>
           <div class="profile-product-title">${escapeHTML(p.title)}</div>
           <div class="profile-product-price">
-            <span class="price-value">${formatPrice(price)}</span>
+            <span class="price-value ${hasDiscount ? '' : 'no-discount'}">${formatPrice(price)}</span>
             ${hasDiscount ? `<span class="price-old">${formatPrice(oldPrice)}</span><span class="price-discount">-${discountPercent}%</span>` : ''}
           </div>
         </a>`;

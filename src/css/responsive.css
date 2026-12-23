@@ -1020,3 +1020,32 @@ body { padding-bottom: 90px !important; }
   line-height: 1.25 !important; padding-bottom: 6px !important;
 }
 body { padding-bottom: 95px !important; }
+
+/* === PROFILE IMAGE AS BACKGROUND + ICON ONLY WHEN NO PHOTO === */
+.profile-product-image {
+  position: relative !important;
+  overflow: hidden !important;
+  background-color: #10161a !important;
+  background-repeat: no-repeat !important;
+  background-size: cover !important;
+  background-position: center !important;
+}
+.profile-product-image .profile-product-icon {
+  position: absolute !important;
+  inset: 0 !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  color: #475569 !important;
+  font-size: 34px !important;
+}
+.profile-product-premium, .profile-product-views { z-index: 6 !important; }
+
+/* === PROFILE PAGE: REMOVE HUGE BOTTOM GAP === */
+main, main.container, #profileMain, .profile-page, .profile-container {
+  min-height: 0 !important;
+  height: auto !important;
+}
+.profile-content { min-height: 0 !important; margin-bottom: 12px !important; padding-bottom: 8px !important; }
+.gs-footer { margin-top: 16px !important; }
+body { padding-bottom: 78px !important; }
