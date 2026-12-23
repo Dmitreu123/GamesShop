@@ -1049,3 +1049,38 @@ main, main.container, #profileMain, .profile-page, .profile-container {
 .profile-content { min-height: 0 !important; margin-bottom: 12px !important; padding-bottom: 8px !important; }
 .gs-footer { margin-top: 16px !important; }
 body { padding-bottom: 78px !important; }
+
+/* === UNIVERSAL RED PRICE FOR DISCOUNTED PRODUCTS === */
+.product-card .price-value,
+.profile-product-price .price-value {
+  color: #ffffff !important;
+  font-weight: 800 !important;
+}
+.product-card .price-value.no-discount,
+.profile-product-price .price-value.no-discount {
+  color: #ffffff !important;
+}
+.product-card:has(.price-old) .price-value,
+.product-card:has(.price-discount) .price-value,
+.product-card .price-value.has-discount,
+.profile-product-card:has(.price-old) .price-value,
+.profile-product-price:has(.price-old) .price-value,
+.profile-product-price .price-value.has-discount,
+.product-page-price.has-discount {
+  color: #ff4d6d !important;
+}
+.product-card .price-old,
+.profile-product-price .price-old {
+  color: #64748b !important;
+  text-decoration: line-through !important;
+  font-size: 12px !important;
+}
+.product-card .price-discount,
+.profile-product-price .price-discount {
+  background: #059669 !important;
+  color: #fff !important;
+  font-size: 11px !important;
+  font-weight: 700 !important;
+  padding: 2px 6px !important;
+  border-radius: 6px !important;
+}

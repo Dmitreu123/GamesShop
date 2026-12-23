@@ -231,10 +231,10 @@ function applyFiltersAndRender() {
           ${auto ? `<span style="position:absolute;top:8px;right:8px;background:linear-gradient(135deg,#a855f7,#ec4899);color:#fff;font-size:11px;font-weight:700;padding:4px 8px;border-radius:8px;"><i class="fas fa-bolt"></i> Автовыдача</span>` : ''}
         </div>
         <div class="product-title">${escapeHTML(p.title)}</div>
-        <div class="product-price" style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
-          <span class="price-value" style="color:#10b981;font-weight:800;">${formatPrice(price)}</span>
-          ${oldPrice > price ? `<span style="color:#64748b;text-decoration:line-through;font-size:12px;">${formatPrice(oldPrice)}</span>` : ''}
-          ${discount > 0 ? `<span style="background:#059669;color:#fff;font-size:11px;font-weight:700;padding:2px 6px;border-radius:6px;">-${discount}%</span>` : ''}
+        <div class="product-price">
+          <span class="price-value ${(oldPrice > price || discount > 0) ? '' : 'no-discount'}">${formatPrice(price)}</span>
+          ${oldPrice > price ? `<span class="price-old">${formatPrice(oldPrice)}</span>` : ''}
+          ${discount > 0 ? `<span class="price-discount">-${discount}%</span>` : ''}
         </div>
         ${reviews > 0 ? `<div style="color:#00e5ff;font-size:12px;margin-top:4px;">★ ${reviews} отзывов</div>` : ''}
       </a>`;

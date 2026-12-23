@@ -115,7 +115,7 @@ isOwner = me && me.id === product.seller_id;
                 </div>
 
                 <div class="product-price-row">
-                    <span class="product-page-price">${formatPrice(product.price)}</span>
+                    <span class="product-page-price ${(product.old_price && product.old_price > product.price) ? "has-discount" : ""}">${formatPrice(product.price)}</span>
                     ${product.old_price && product.old_price > product.price
                         ? `<span class="product-page-old">${formatPrice(product.old_price)}</span>
                            <span class="product-page-discount">-${Math.round((1 - product.price / product.old_price) * 100)}%</span>`

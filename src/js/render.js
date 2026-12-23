@@ -54,7 +54,7 @@ export function createProductCard(product) {
         ${starsHTML}
         <div class="product-price">
             <div>
-                <span class="price-value">${formatPrice(product.price)}</span>
+                <span class="price-value ${discountPercent >= 1 ? '' : 'no-discount'}">${formatPrice(product.price)}</span>
         ${oldPriceHTML}
         ${discountPercent >= 1 ? `<span class="price-discount">-${discountPercent}%</span>` : ''}
             </div>
