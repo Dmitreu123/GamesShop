@@ -177,6 +177,11 @@ router.get('/:username/products', (req, res) => {
     `).all(user.id);
   }
 
+  const imgStmt = db.prepare('SELECT url FROM product_images WHERE product_id = ? ORDER BY id ASC');
+  rows = rows.map(p => {
+    const imgs = imgStmt.all(p.id);
+    return { ...p, image: p.image || (imgs[0] && imgs[0].url) || '', images: imgs };
+  });
   res.json(rows);
 });
 

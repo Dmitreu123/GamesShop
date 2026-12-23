@@ -270,25 +270,25 @@ function renderEmpty() {
 
 /* ---------- Рендер товаров ---------- */
 function renderProducts(list) {
-    const container = document.getElementById('profileContent');
-    container.innerHTML = `
-        <div class="profile-products-grid">
-            ${list.map(p => `
-                <a href="/product.html?id=${p.product_id || p.id}" class="profile-product-card">
-                    <div class="profile-product-image">
-                        ${p.image 
-                            ? `<img src="${p.image}" alt="">` 
-                            : `<div class="profile-product-icon"><i class="${p.icon || 'fas fa-box'}"></i></div>`
-                        }
-                        ${p.is_premium ? '<div class="profile-product-premium">🚀</div>' : ''}
-                        ${p.views ? `<div class="profile-product-views"><i class="fas fa-eye"></i> ${p.views}</div>` : ''}
-                    </div>
-                    <div class="profile-product-title">${escapeHTML(p.title)}</div>
-                    <div class="profile-product-price">${formatPrice(p.price || 0)}</div>
-                </a>
-            `).join('')}
-        </div>
-    `;
+  const container = document.getElementById('profileContent');
+  container.innerHTML = `
+    <div class="profile-products-grid">
+      ${list.map(p => {
+        const imgSrc = p.image || (p.images && p.images[0] && (p.images[0].url || p.images[0])) || '';
+        return `
+        <a href="/product.html?id=${p.product_id || p.id}" class="profile-product-card">
+          <div class="profile-product-image">
+            <div class="profile-product-icon"><i class="${p.icon || 'fas fa-box'}"></i></div>
+            ${imgSrc ? `<img src="${escapeHTML(imgSrc)}" alt="" onerror="this.remove()">` : ''}
+            ${p.is_premium ? '<div class="profile-product-premium">🚀</div>' : ''}
+            ${p.views ? `<div class="profile-product-views"><i class="fas fa-eye"></i> ${p.views}</div>` : ''}
+          </div>
+          <div class="profile-product-title">${escapeHTML(p.title)}</div>
+          <div class="profile-product-price">${formatPrice(p.price || 0)}</div>
+        </a>`;
+      }).join('')}
+    </div>
+  `;
 }
 
 /* ---------- Рендер сделок ---------- */

@@ -8,14 +8,11 @@ export function createProductCard(product) {
     // Бейдж премиум
     const premiumBadge = product.is_premium ? '<div class="product-badge premium-badge">🚀 ТОП</div>' : '';
 
-    // Бейдж скидки (если есть old_price и он больше текущей)
-    let discountBadge = '';
-    if (product.old_price && product.old_price > product.price) {
-        const discount = Math.round((1 - product.price / product.old_price) * 100);
-        if (discount >= 5) {
-            discountBadge = `<div class="product-badge discount-badge">-${discount}%</div>`;
-        }
-    }
+    // Скидка (показываем в строке цены, как в категории)
+  let discountPercent = 0;
+  if (product.old_price && product.old_price > product.price) {
+    discountPercent = Math.round((1 - product.price / product.old_price) * 100);
+  }
 
     // Старая цена
     const oldPriceHTML = product.old_price && product.old_price > product.price
@@ -51,7 +48,6 @@ export function createProductCard(product) {
             <span class="badge-category">${categoryName}</span>
         </div>
         ${premiumBadge}
-        ${discountBadge}
         ${imageHTML}
         <div class="product-title">${escapeHTML(product.title)}</div>
         <div class="product-desc">${escapeHTML(product.description || '')}</div>
@@ -59,7 +55,8 @@ export function createProductCard(product) {
         <div class="product-price">
             <div>
                 <span class="price-value">${formatPrice(product.price)}</span>
-                ${oldPriceHTML}
+        ${oldPriceHTML}
+        ${discountPercent >= 1 ? `<span class="price-discount">-${discountPercent}%</span>` : ''}
             </div>
             <button class="buy-btn" data-id="${product.id}">
                 <i class="fas fa-shopping-cart"></i>

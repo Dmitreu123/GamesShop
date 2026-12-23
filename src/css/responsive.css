@@ -883,3 +883,43 @@ body.no-bottom-nav .bottom-nav {
 .product-badge {
   border-color: transparent !important;
 }
+
+/* === MAIN CARD DISCOUNT IN PRICE + PROFILE IMAGES === */
+.product-price .price-discount {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  background: #059669 !important;
+  color: #fff !important;
+  font-size: 11px !important;
+  font-weight: 700 !important;
+  padding: 2px 6px !important;
+  border-radius: 6px !important;
+  margin-left: 6px !important;
+  vertical-align: middle !important;
+}
+.product-badge.discount-badge { display: none !important; }
+
+.profile-product-image { position: relative !important; overflow: hidden !important; background: #161d22 !important; }
+.profile-product-image img { position: absolute !important; inset: 0 !important; width: 100% !important; height: 100% !important; object-fit: cover !important; display: block !important; }
+.profile-product-icon { width: 100% !important; height: 100% !important; display: flex !important; align-items: center !important; justify-content: center !important; color: #475569 !important; font-size: 32px !important; }
+
+/* === MAIN CARD DISCOUNT IN PRICE + PROFILE IMAGES === */
+.product-price .price-discount {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  background: #059669 !important;
+  color: #fff !important;
+  font-size: 11px !important;
+  font-weight: 700 !important;
+  padding: 2px 6px !important;
+  border-radius: 6px !important;
+  margin-left: 6px !important;
+  vertical-align: middle !important;
+}
+.product-badge.discount-badge { display: none !important; }
+
+.profile-product-image { position: relative !important; overflow: hidden !important; background: #161d22 !important; }
+.profile-product-image img { position: absolute !important; inset: 0 !important; width: 100% !important; height: 100% !important; object-fit: cover !important; display: block !important; }
+.profile-product-icon { width: 100% !important; height: 100% !important; display: flex !important; align-items: center !important; justify-content: center !important; color: #475569 !important; font-size: 32px !important; }
