@@ -275,6 +275,14 @@ function renderProducts(list) {
     <div class="profile-products-grid">
       ${list.map(p => {
         const imgSrc = p.image || (p.images && p.images[0] && (p.images[0].url || p.images[0])) || '';
+        const price = Number(p.price) || 0;
+        const oldPrice = Number(p.old_price) || 0;
+        const hasDiscount = oldPrice > price;
+        const discountPercent = hasDiscount ? Math.round((1 - price / oldPrice) * 100) : 0;
+        const gameName = p.game ? String(p.game).toUpperCase() : '';
+        const categoryName = p.category === 'accounts' ? 'Аккаунт' :
+          (p.category === 'uc' ? 'Валюта' :
+          (p.category === 'boosts' ? 'Буст' : 'Услуга'));
         return `
         <a href="/product.html?id=${p.product_id || p.id}" class="profile-product-card">
           <div class="profile-product-image">
@@ -283,15 +291,21 @@ function renderProducts(list) {
             ${p.is_premium ? '<div class="profile-product-premium">🚀</div>' : ''}
             ${p.views ? `<div class="profile-product-views"><i class="fas fa-eye"></i> ${p.views}</div>` : ''}
           </div>
+          <div class="profile-product-badges">
+            ${gameName ? `<span class="profile-badge game">${escapeHTML(gameName)}</span>` : ''}
+            <span class="profile-badge cat">${categoryName}</span>
+          </div>
           <div class="profile-product-title">${escapeHTML(p.title)}</div>
-          <div class="profile-product-price">${formatPrice(p.price || 0)}</div>
+          <div class="profile-product-price">
+            <span class="price-value">${formatPrice(price)}</span>
+            ${hasDiscount ? `<span class="price-old">${formatPrice(oldPrice)}</span><span class="price-discount">-${discountPercent}%</span>` : ''}
+          </div>
         </a>`;
       }).join('')}
     </div>
   `;
 }
 
-/* ---------- Рендер сделок ---------- */
 function renderDealsList(list) {
     const container = document.getElementById('profileContent');
     container.innerHTML = `

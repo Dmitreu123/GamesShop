@@ -923,3 +923,12 @@ body.no-bottom-nav .bottom-nav {
 .profile-product-image { position: relative !important; overflow: hidden !important; background: #161d22 !important; }
 .profile-product-image img { position: absolute !important; inset: 0 !important; width: 100% !important; height: 100% !important; object-fit: cover !important; display: block !important; }
 .profile-product-icon { width: 100% !important; height: 100% !important; display: flex !important; align-items: center !important; justify-content: center !important; color: #475569 !important; font-size: 32px !important; }
+
+/* === PROFILE PRODUCTS BADGES & DISCOUNT === */
+.profile-product-badges { display:flex !important; gap:6px !important; margin-top:6px !important; flex-wrap:wrap !important; }
+.profile-badge { font-size:10px !important; font-weight:700 !important; padding:2px 6px !important; border-radius:6px !important; text-transform:uppercase !important; letter-spacing:.3px !important; }
+.profile-badge.game { background:rgba(0,229,255,.12) !important; color:#00e5ff !important; border:1px solid rgba(0,229,255,.4) !important; }
+.profile-badge.cat { background:rgba(168,85,247,.12) !important; color:#c084fc !important; border:1px solid rgba(168,85,247,.4) !important; }
+.profile-product-price { display:flex !important; align-items:center !important; gap:6px !important; flex-wrap:wrap !important; }
+.profile-product-price .price-old { color:#64748b !important; text-decoration:line-through !important; font-size:12px !important; }
+.profile-product-price .price-discount { background:#059669 !important; color:#fff !important; font-size:11px !important; font-weight:700 !important; padding:2px 6px !important; border-radius:6px !important; }

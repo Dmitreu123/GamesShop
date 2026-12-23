@@ -157,22 +157,19 @@ router.get('/:username/products', (req, res) => {
   if (!user) return res.status(404).json({ error: 'Пользователь не найден' });
 
   const status = req.query.status || 'active';
-
   let rows;
   if (status === 'active') {
     rows = db.prepare(`
-      SELECT p.*, 
-             (SELECT url FROM product_images WHERE product_id = p.id LIMIT 1) AS image 
-      FROM products p 
-      WHERE p.seller_id = ? AND p.status = 'active' 
+      SELECT p.*, (SELECT url FROM product_images WHERE product_id = p.id ORDER BY id ASC LIMIT 1) AS image
+      FROM products p
+      WHERE p.seller_id = ? AND p.status = 'active'
       ORDER BY p.created_at DESC
     `).all(user.id);
   } else {
     rows = db.prepare(`
-      SELECT p.*, 
-             (SELECT url FROM product_images WHERE product_id = p.id LIMIT 1) AS image 
-      FROM products p 
-      WHERE p.seller_id = ? AND p.status = 'sold' 
+      SELECT p.*, (SELECT url FROM product_images WHERE product_id = p.id ORDER BY id ASC LIMIT 1) AS image
+      FROM products p
+      WHERE p.seller_id = ? AND p.status = 'sold'
       ORDER BY p.created_at DESC
     `).all(user.id);
   }
@@ -184,8 +181,6 @@ router.get('/:username/products', (req, res) => {
   });
   res.json(rows);
 });
-
-/* ---------- GET /api/users/:username/purchases?status=active|done ---------- */
 
 router.get('/:username/purchases', (req, res) => {
   const user = usersRepo.findByUsername(req.params.username);
