@@ -932,3 +932,43 @@ body.no-bottom-nav .bottom-nav {
 .profile-product-price { display:flex !important; align-items:center !important; gap:6px !important; flex-wrap:wrap !important; }
 .profile-product-price .price-old { color:#64748b !important; text-decoration:line-through !important; font-size:12px !important; }
 .profile-product-price .price-discount { background:#059669 !important; color:#fff !important; font-size:11px !important; font-weight:700 !important; padding:2px 6px !important; border-radius:6px !important; }
+
+/* === DISCOUNT PRICE RED + CARD PRICE NOT CLIPPED === */
+.product-card {
+  padding-bottom: 14px !important;
+  overflow: visible !important;
+  margin-bottom: 8px !important;
+}
+.product-card .product-price {
+  display: flex !important;
+  align-items: center !important;
+  gap: 6px !important;
+  flex-wrap: wrap !important;
+  line-height: 1.25 !important;
+  padding-bottom: 2px !important;
+}
+.product-card .price-value {
+  color: #ff4d6d !important; /* акцентная цена */
+  font-weight: 800 !important;
+}
+.product-card .price-value.no-discount {
+  color: #e5e7eb !important; /* белая для товаров без скидки */
+}
+.product-card .price-old {
+  color: #64748b !important;
+  text-decoration: line-through !important;
+  font-size: 12px !important;
+}
+.product-card .price-discount {
+  background: #059669 !important;
+  color: #fff !important;
+  font-size: 11px !important;
+  font-weight: 700 !important;
+  padding: 2px 6px !important;
+  border-radius: 6px !important;
+}
+/* В профиле — та же логика */
+.profile-product-price .price-value { color: #ff4d6d !important; font-weight: 800 !important; }
+.profile-product-price .price-value.no-discount { color: #e5e7eb !important; }
+/* Чтобы нижнее меню не перекрывало цены */
+body { padding-bottom: 90px !important; }
