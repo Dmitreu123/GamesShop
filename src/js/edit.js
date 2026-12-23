@@ -1,13 +1,16 @@
 import { getToken, isLoggedIn } from './auth.js';
-import { showToast } from './utils.js';
+import { showToast, escapeHTML } from './utils.js';
 
-const urlParams = new URLSearchParams(window.location.search);
-const productId = urlParams.get('id');
-
+const productId = new URLSearchParams(window.location.search).get('id');
 if (!productId || !isLoggedIn()) window.location.href = '/';
 
-const COMMISSION_RATE = 0.15;
+const COMMISSION_RATE = 0.05;
 let maxAllowedPrice = 0;
+let productData = null;
+
+const RANKS = ['Без ранга','Бронза','Серебро','Золото','Платина','Алмаз','Корона','AC','Ac-мастер','Ac-доминатор','Завоеватель'];
+const BINDINGS = ['Google Play','Huawei','VK','Facebook','Другое'];
+const METRO_TYPES = ['Комплекты','Оружие','Броня','Обвесы','Расходники','Письма','Рюкзаки','Другое'];
 
 const btnSave = document.getElementById('saveBtn');
 const priceInput = document.getElementById('price');
@@ -15,102 +18,114 @@ const oldPriceDisplay = document.getElementById('oldPriceDisplay');
 const payoutDisplay = document.getElementById('payoutDisplay');
 const imagesContainer = document.getElementById('currentImages');
 
-async function loadProduct() {
-    try {
-        const res = await fetch(`/api/products/${productId}`);
-        if (!res.ok) throw new Error('Ошибка загрузки');
-        const data = await res.json();
+function getAttrs() {
+  if (!productData?.attributes) return {};
+  try { return typeof productData.attributes === 'string' ? JSON.parse(productData.attributes) : productData.attributes; } catch { return {}; }
+}
 
-        maxAllowedPrice = data.old_price || data.price;
-
-        document.getElementById('title').value = data.title || '';
-        document.getElementById('description').value = data.description || '';
-        document.getElementById('price').value = data.price || '';
-        document.getElementById('login').value = data.login || '';
-        document.getElementById('password').value = data.password || '';
-
-        updatePriceUI();
-
-        if (data.images && data.images.length > 0) {
-            imagesContainer.innerHTML = data.images.map(img => `
-                <img src="${img.url}" style="width: 60px; height: 60px; object-fit: cover; border-radius: 8px;">
-            `).join('');
-        } else {
-            imagesContainer.innerHTML = '<span style="color: #666;">Нет фото</span>';
-        }
-    } catch (err) {
-        showToast('Не удалось загрузить товар', 'error');
-    }
+function getProductType() {
+  const t = String(productData?.title || '').toLowerCase();
+  const c = String(productData?.category || '').toLowerCase();
+  const tt = String(productData?.transfer_type || '').toLowerCase();
+  if (c === 'accounts' || t.includes('аккаунт')) return 'accounts';
+  if (tt.startsWith('metro') || t.includes('metro') || t.includes('метро')) return 'metro';
+  if (c === 'items' || c === 'uc' || t.includes(' uc') || t.includes('uc ') || productData?.uc_amount || ['id','promo','ingame'].includes(tt)) return 'uc';
+  return 'other';
 }
 
 function updatePriceUI() {
-    const price = Number(priceInput.value) || 0;
-    const payout = Math.round(price * (1 - COMMISSION_RATE));
-    
-    payoutDisplay.textContent = payout;
-    
-    if (price < maxAllowedPrice) {
-        oldPriceDisplay.textContent = maxAllowedPrice + ' ₽';
-        oldPriceDisplay.style.color = '#f44336';
-    } else {
-        oldPriceDisplay.textContent = '';
-    }
-
-    if (price > maxAllowedPrice) {
-        oldPriceDisplay.textContent = 'Нельзя выше ' + maxAllowedPrice + ' ₽';
-        oldPriceDisplay.style.color = '#f44336';
-        btnSave.disabled = true;
-        btnSave.style.opacity = '0.5';
-    } else {
-        btnSave.disabled = false;
-        btnSave.style.opacity = '1';
-    }
+  const price = Number(priceInput.value) || 0;
+  payoutDisplay.textContent = Math.round(price * (1 - COMMISSION_RATE));
+  if (price < maxAllowedPrice) oldPriceDisplay.textContent = maxAllowedPrice + ' ₽';
+  else oldPriceDisplay.textContent = '';
+  if (price > maxAllowedPrice) {
+    oldPriceDisplay.textContent = 'Нельзя выше ' + maxAllowedPrice + ' ₽';
+    oldPriceDisplay.style.color = '#f44336';
+    btnSave.disabled = true; btnSave.style.opacity = '0.5';
+  } else {
+    btnSave.disabled = false; btnSave.style.opacity = '1';
+  }
 }
 
-priceInput.addEventListener('input', updatePriceUI);
+async function loadProduct() {
+  try {
+    const token = getToken();
+    const [resPub, resPriv] = await Promise.all([
+      fetch(`/api/products/${productId}`),
+      fetch(`/api/products/${productId}/private`, { headers: { Authorization: `Bearer ${token}` } })
+    ]);
+    if (!resPub.ok) throw new Error('Ошибка загрузки');
+    const pub = await resPub.json();
+    const priv = resPriv.ok ? await resPriv.json() : {};
+    productData = { ...pub, ...priv };
+    maxAllowedPrice = Number(productData.old_price || productData.price || 0);
 
-btnSave.addEventListener('click', async () => {
-    const price = Number(priceInput.value);
-    if (price > maxAllowedPrice) {
-        return showToast('Нельзя завышать цену!', 'error');
-    }
+    document.getElementById('title').value = productData.title || '';
+    document.getElementById('description').value = productData.description || '';
+    priceInput.value = productData.price || '';
+    priceInput.max = maxAllowedPrice;
+    document.getElementById('login').value = productData.login || '';
+    document.getElementById('password').value = productData.password || '';
+    document.getElementById('account_id').value = productData.account_id || '';
+    document.getElementById('comment').value = productData.comment || '';
 
-    btnSave.disabled = true;
-    btnSave.textContent = 'Сохранение...';
+    imagesContainer.innerHTML = (productData.images && productData.images.length)
+      ? productData.images.map(img => `<img src="${img.url}" alt="">`).join('')
+      : `<span style="color:#666;">Нет фото</span>`;
 
-    const fd = new FormData();
-    fd.append('title', document.getElementById('title').value);
-    fd.append('price', price);
-    fd.append('description', document.getElementById('description').value);
-    fd.append('login', document.getElementById('login').value);
-    fd.append('password', document.getElementById('password').value);
+    renderExtraFields();
+    updatePriceUI();
+  } catch (err) { showToast('Не удалось загрузить товар', 'error'); }
+}
 
-    const files = document.getElementById('newImages').files;
-    for (let i = 0; i < files.length; i++) {
-        fd.append('images', files[i]);
-    }
+function renderExtraFields() {
+  const container = document.getElementById('extraFields');
+  if (!container) return;
+  const type = getProductType();
+  const attrs = getAttrs();
 
-    try {
-        const res = await fetch(`/api/products/${productId}`, {
-            method: 'PUT',
-            headers: { 'Authorization': `Bearer ${getToken()}` },
-            body: fd
-        });
-        
-        const data = await res.json();
-        if (!res.ok) throw new Error(data.error || 'Ошибка сохранения');
-
-        showToast('Товар обновлен!', 'success');
-        setTimeout(() => { window.location.href = `/product.html?id=${productId}`; }, 1000);
-        
-    } catch (err) {
-        showToast(err.message, 'error');
-        btnSave.disabled = false;
-        btnSave.textContent = 'Сохранить изменения';
-    }
-});
-
-loadProduct();
+  if (type === 'uc') {
+    container.innerHTML = `<div class="edit-card">
+      <h3><i class="fas fa-coins"></i> Параметры UC</h3>
+      <div class="form-group"><label>Способ передачи</label>
+        <select id="transfer_type">
+          <option value="id" ${productData.transfer_type === 'id' ? 'selected' : ''}>ID игрока</option>
+          <option value="promo" ${productData.transfer_type === 'promo' ? 'selected' : ''}>Промокод</option>
+          <option value="ingame" ${productData.transfer_type === 'ingame' ? 'selected' : ''}>Внутриигровой магазин</option>
+        </select></div>
+      <div class="form-group"><label>Количество UC</label><input type="number" id="uc_amount" value="${productData.uc_amount || ''}"></div>
+      <div class="form-group"><label>Коды / Промокоды (каждый с новой строки)</label><textarea id="keys" rows="3">${escapeHTML(productData.keys || '')}</textarea></div>
+    </div>`;
+  } else if (type === 'accounts') {
+    container.innerHTML = `<div class="edit-card">
+      <h3><i class="fas fa-user-shield"></i> Характеристики аккаунта</h3>
+      <div class="form-group"><label>Способ передачи</label>
+        <select id="transfer_type">
+          <option value="full" ${productData.transfer_type === 'full' ? 'selected' : ''}>Полный доступ</option>
+          <option value="partial" ${productData.transfer_type === 'partial' ? 'selected' : ''}>Частичный доступ</option>
+        </select></div>
+      <div class="form-group"><label>Уровень (1–100)</label><input type="number" id="acc_level" value="${attrs.level ?? ''}"></div>
+      <div class="form-group"><label>Ур. Metro Royale (0–30)</label><input type="number" id="acc_metro" value="${attrs.metro_level ?? ''}"></div>
+      <div class="form-group"><label>Прокачиваемые оружия</label><input type="number" id="acc_weapons" value="${attrs.weapons ?? ''}"></div>
+      <div class="form-group"><label>Мифик скины</label><input type="number" id="acc_mythic" value="${attrs.mythic_skins ?? ''}"></div>
+      <div class="form-group"><label>Спорткары</label><input type="number" id="acc_cars" value="${attrs.cars ?? ''}"></div>
+      <div class="form-group"><label>Ранг</label><div class="extra-chips" id="ranksChips">${RANKS.map(r => `<button type="button" class="extra-chip ${attrs.rank === r ? 'active' : ''}" data-rank="${r}">${r}</button>`).join('')}</div></div>
+      <div class="form-group"><label>Основная привязка</label><div class="extra-chips" id="bindingsChips">${BINDINGS.map(b => `<button type="button" class="extra-chip ${attrs.binding === b ? 'active' : ''}" data-binding="${b}">${b}</button>`).join('')}</div></div>
+    </div>`;
+    bindChips();
+  } else if (type === 'metro') {
+    container.innerHTML = `<div class="edit-card">
+      <h3><i class="fas fa-map"></i> Metro Royale</h3>
+      <div class="form-group"><label>Способ передачи</label>
+        <select id="transfer_type">
+          <option value="metro_with" ${productData.transfer_type === 'metro_with' ? 'selected' : ''}>Со входом в аккаунт</option>
+          <option value="metro_without" ${productData.transfer_type === 'metro_without' ? 'selected' : ''}>Без входа в аккаунт</option>
+        </select></div>
+      <div class="form-group"><label>Тип</label><div class="extra-chips" id="metroChips">${METRO_TYPES.map(t => `<button type="button" class="extra-chip ${attrs.type === t ? 'active' : ''}" data-metro-type="${t}">${t}</button>`).join('')}</div></div>
+    </div>`;
+    bindMetroChips();
+  } else container.innerHTML = '';
+}
 
 function bindChips() {
   let selectedRank = getAttrs().rank || '';
@@ -144,9 +159,7 @@ priceInput.addEventListener('input', updatePriceUI);
 btnSave.addEventListener('click', async () => {
   const price = Number(priceInput.value);
   if (price > maxAllowedPrice) return showToast(`Нельзя завышать цену. Максимальная: ${maxAllowedPrice} ₽`, 'error');
-
-  btnSave.disabled = true;
-  btnSave.textContent = 'Сохранение...';
+  btnSave.disabled = true; btnSave.textContent = 'Сохранение...';
 
   const fd = new FormData();
   fd.append('title', document.getElementById('title').value);
@@ -180,27 +193,21 @@ btnSave.addEventListener('click', async () => {
     fd.append('attributes', JSON.stringify(newAttrs));
   } else if (type === 'metro') {
     fd.append('transfer_type', document.getElementById('transfer_type')?.value || 'metro_with');
-    const newAttrs = { login: (document.getElementById('transfer_type')?.value || '') === 'metro_with', type: window._getSelectedMetroType ? window._getSelectedMetroType() : attrs.type };
-    fd.append('attributes', JSON.stringify(newAttrs));
+    fd.append('attributes', JSON.stringify({ login: (document.getElementById('transfer_type')?.value || '') === 'metro_with', type: window._getSelectedMetroType ? window._getSelectedMetroType() : attrs.type }));
   }
 
   const files = document.getElementById('newImages').files;
   for (let i = 0; i < files.length; i++) fd.append('images', files[i]);
 
   try {
-    const res = await fetch(`/api/products/${productId}`, {
-      method: 'PUT',
-      headers: { Authorization: `Bearer ${getToken()}` },
-      body: fd
-    });
+    const res = await fetch(`/api/products/${productId}`, { method: 'PUT', headers: { Authorization: `Bearer ${getToken()}` }, body: fd });
     const data = await res.json();
     if (!res.ok) throw new Error(data.error || 'Ошибка сохранения');
     showToast('Товар обновлён!', 'success');
     setTimeout(() => window.location.href = `/product.html?id=${productId}`, 1000);
   } catch (err) {
     showToast(err.message, 'error');
-    btnSave.disabled = false;
-    btnSave.textContent = 'Сохранить изменения';
+    btnSave.disabled = false; btnSave.textContent = 'Сохранить изменения';
   }
 });
 
