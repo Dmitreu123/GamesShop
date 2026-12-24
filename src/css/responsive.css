@@ -1181,3 +1181,46 @@ body { padding-bottom: 78px !important; }
 #profileContent, .profile-content { margin-bottom: 0 !important; padding-bottom: 0 !important; min-height: 0 !important; }
 .profile-products-grid { margin-bottom: 0 !important; padding-bottom: 0 !important; }
 main, main.container, #profileMain { padding-bottom: 12px !important; min-height: 0 !important; }
+
+/* === HOME EXTRAS: HOW IT WORKS + WHY === */
+.home-how-section, .home-why-section { margin: 20px 0 8px; }
+.home-section-title { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; }
+.home-section-title .hst-line { width: 4px; height: 20px; border-radius: 3px; background: linear-gradient(180deg, #00e5ff, #7b2ff7); }
+.home-section-title h2 { margin: 0; color: #fff; font-size: 17px; font-weight: 800; letter-spacing: 0.2px; }
+
+.home-how-scroll { display: flex; gap: 10px; overflow-x: auto; padding-bottom: 6px; scroll-snap-type: x mandatory; scrollbar-width: none; }
+.home-how-scroll::-webkit-scrollbar { display: none; }
+.home-how-card {
+  flex: 0 0 220px; scroll-snap-align: start;
+  background: linear-gradient(180deg, #12181c, #0e1418);
+  border: 1px solid #263238; border-radius: 16px; padding: 14px 14px 16px;
+  position: relative; overflow: hidden;
+}
+.home-how-card::before {
+  content: ''; position: absolute; top: 0; left: 0; right: 0; height: 2px;
+  background: linear-gradient(90deg, transparent, #00e5ff, #7b2ff7, transparent);
+  opacity: .8;
+}
+.home-how-num { font-size: 11px; font-weight: 800; color: #00e5ff; letter-spacing: 1px; margin-bottom: 8px; }
+.home-how-icon {
+  width: 36px; height: 36px; border-radius: 11px;
+  background: rgba(0,229,255,0.12); color: #00e5ff;
+  display: flex; align-items: center; justify-content: center; font-size: 16px;
+  margin-bottom: 10px;
+}
+.home-how-title { color: #fff; font-size: 14px; font-weight: 800; margin-bottom: 4px; }
+.home-how-desc { color: #8b98a5; font-size: 12px; line-height: 1.4; }
+
+.home-why-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+.home-why-item {
+  background: #12181c; border: 1px solid #263238; border-radius: 14px;
+  padding: 12px;
+  display: flex; flex-direction: column; gap: 8px;
+}
+.home-why-ico {
+  width: 32px; height: 32px; border-radius: 9px;
+  background: rgba(123,47,247,0.14); color: #c084fc;
+  display: flex; align-items: center; justify-content: center; font-size: 14px;
+}
+.home-why-title { color: #fff; font-size: 13px; font-weight: 800; }
+.home-why-desc { color: #8b98a5; font-size: 11.5px; line-height: 1.35; }

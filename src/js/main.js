@@ -1,3 +1,4 @@
+import { renderHomeExtras } from './home-extras.js';
 import { api } from './api.js';
 import './auth.js';
 import './nav.js';
@@ -697,3 +698,5 @@ initCart(); initModals(); initCategories(); initSearch(); initProductClicks(); i
 loadFromUrl();
 loadData();
 });
+
+if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', renderHomeExtras); else renderHomeExtras();
