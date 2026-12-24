@@ -1084,3 +1084,100 @@ body { padding-bottom: 78px !important; }
   padding: 2px 6px !important;
   border-radius: 6px !important;
 }
+
+/* === SOLID FOOTER 2.0 + TRUST STRIP === */
+.gs-footer {
+  margin: 14px 0 0 !important;
+  padding: 0 14px calc(14px + env(safe-area-inset-bottom, 0px)) !important;
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+}
+.gsf-wrap { max-width: 780px; margin: 0 auto; }
+.gs-footer * { box-sizing: border-box; }
+
+.gsf-trust { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 12px; }
+.gsf-trust-item {
+  display: flex; flex-direction: column; align-items: center; text-align: center; gap: 3px;
+  padding: 10px 6px;
+  background: linear-gradient(180deg, rgba(0,229,255,0.07), rgba(123,47,247,0.07));
+  border: 1px solid rgba(0,229,255,0.2);
+  border-radius: 14px;
+}
+.gsf-trust-ico {
+  width: 30px; height: 30px; border-radius: 9px;
+  background: rgba(0,229,255,0.14); color: #00e5ff;
+  display: flex; align-items: center; justify-content: center; font-size: 13px;
+  margin-bottom: 2px;
+}
+.gsf-trust-title { color: #fff; font-size: 11.5px; font-weight: 800; line-height: 1.1; }
+.gsf-trust-sub { color: #8b98a5; font-size: 9.5px; line-height: 1.25; }
+
+.gsf-card {
+  background: #0e1418;
+  border: 1px solid #1f2933;
+  border-radius: 20px;
+  padding: 16px 14px 12px;
+  position: relative;
+  overflow: hidden;
+  box-shadow: 0 8px 30px rgba(0,0,0,0.4);
+}
+.gsf-card::before {
+  content: '';
+  position: absolute; top: 0; left: 0; right: 0; height: 2px;
+  background: linear-gradient(90deg, transparent, #00e5ff, #7b2ff7, transparent);
+  opacity: 0.85;
+}
+
+.gsf-brand { text-align: center; margin-bottom: 12px; }
+.gsf-logo {
+  display: inline-flex; align-items: center; gap: 8px;
+  font-size: 17px; font-weight: 800; margin-bottom: 4px;
+  background: linear-gradient(135deg, #00e5ff, #7b2ff7);
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+}
+.gsf-logo i { color: #00e5ff; -webkit-text-fill-color: #00e5ff; }
+.gsf-tagline { color: #8b98a5; font-size: 11.5px; line-height: 1.4; margin-bottom: 10px; padding: 0 10px; }
+.gsf-cta {
+  display: inline-flex; align-items: center; gap: 7px;
+  padding: 9px 18px; border-radius: 11px;
+  background: linear-gradient(135deg, #00e5ff, #7b2ff7);
+  color: #061014; font-weight: 800; font-size: 12.5px;
+  text-decoration: none;
+  box-shadow: 0 5px 18px rgba(0,229,255,0.22);
+}
+
+.gsf-links {
+  display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px 10px;
+  padding: 12px 4px; margin-bottom: 10px;
+  border-top: 1px solid rgba(255,255,255,0.06);
+  border-bottom: 1px solid rgba(255,255,255,0.06);
+}
+.gsf-links a {
+  display: flex; align-items: center; gap: 6px;
+  color: #9aa7b4; font-size: 11.5px; text-decoration: none; line-height: 1.3;
+}
+.gsf-links a i { color: #00e5ff; font-size: 10px; opacity: 0.75; flex-shrink: 0; }
+
+.gsf-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-bottom: 10px; }
+.gsf-pays { display: flex; gap: 5px; }
+.gsf-pay {
+  padding: 4px 7px; border-radius: 6px;
+  background: #161d22; border: 1px solid #263238;
+  color: #cbd5e1; font-size: 9px; font-weight: 700; letter-spacing: 0.3px;
+}
+.gsf-socials { display: flex; gap: 6px; }
+.gsf-soc {
+  width: 32px; height: 32px; border-radius: 10px;
+  background: #161d22; border: 1px solid #263238;
+  color: #cbd5e1; display: inline-flex; align-items: center; justify-content: center;
+  font-size: 13px; text-decoration: none;
+  transition: .2s;
+}
+.gsf-soc:hover, .gsf-soc:active { border-color: #00e5ff; color: #00e5ff; }
+.gsf-copy { text-align: center; color: #64748b; font-size: 10.5px; padding-top: 2px; }
+
+/* Tighten profile page spacing to remove big empty gap above footer */
+#profileContent, .profile-content { margin-bottom: 0 !important; padding-bottom: 0 !important; min-height: 0 !important; }
+.profile-products-grid { margin-bottom: 0 !important; padding-bottom: 0 !important; }
+main, main.container, #profileMain { padding-bottom: 12px !important; min-height: 0 !important; }
