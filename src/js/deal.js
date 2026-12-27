@@ -100,6 +100,38 @@ function productDataBlock() {
     </div>`;
 }
 
+
+function renderDealHistory() {
+  const buyerName = deal.buyer_name || (deal.is_buyer ? 'Вы' : (partner && partner.username) || 'Покупатель');
+  const sellerName = deal.seller_name || (deal.is_seller ? 'Вы' : (partner && partner.username) || 'Продавец');
+  const rows = [];
+  const fmt = (dt) => dt ? new Date(String(dt).replace(' ', 'T')).toLocaleString('ru-RU', { day:'2-digit', month:'2-digit', hour:'2-digit', minute:'2-digit' }) : '';
+
+  rows.push({ icon:'💳', text: `<b>${escapeHTML(buyerName)}</b> оплатил заказ`, date: deal.created_at });
+
+  if (deal.seller_done_at) {
+    rows.push({ icon:'📦', text: `<b>${escapeHTML(sellerName)}</b>: Я выполнил`, date: deal.seller_done_at });
+  }
+
+  if (deal.status === 'completed') {
+    if (deal.confirmed_at) {
+      rows.push({ icon:'✅', text: `<b>${escapeHTML(buyerName)}</b> подтвердил получение`, date: deal.confirmed_at });
+    } else {
+      rows.push({ icon:'⏱', text: `Подтверждено автоматически (истёк 7-дневный срок)`, date: deal.auto_confirm || deal.created_at });
+    }
+  }
+
+  return rows.map(r => `
+    <div style="display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-bottom:1px solid rgba(255,255,255,0.05);">
+      <div style="width:24px;text-align:center;font-size:16px;flex-shrink:0;">${r.icon}</div>
+      <div style="flex:1;min-width:0;">
+        <div style="color:#e2e8f0;font-size:13.5px;line-height:1.35;">${r.text}</div>
+        <div style="color:#64748b;font-size:11px;margin-top:2px;">${fmt(r.date)}</div>
+      </div>
+    </div>
+  `).join('');
+}
+
 function renderActions() {
   const st = deal.status;
   if (st === 'cancelled') return '';
@@ -172,13 +204,7 @@ function renderDeal() {
       <div style="background:${info.color}20;border:1px solid ${info.color};border-radius:16px;padding:20px;text-align:center;margin-bottom:20px;">
         <div style="font-size:40px;margin-bottom:10px;">${info.icon}</div>
         <h2 style="color:${info.color};margin:0 0 5px;font-size:20px;">${info.text}</h2>
-        <p style="color:#aaa;margin:0;font-size:14px;">${
-          deal.status === 'completed' ? 'Покупатель подтвердил получение. Оплата зачислена на ваш баланс' :
-          deal.status === 'pending' ? 'Проверьте товар и нажмите «Подтвердить получение»' :
-          deal.status === 'waiting_confirmation' ? 'Продавец отметил выполнение. Подтвердите получение или откройте спор' :
-          deal.status === 'disputed' ? 'Администратор рассматривает спор' :
-          'Деньги заморожены до завершения сделки'
-        }</p>
+        <div style="text-align:left;margin-top:12px;background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.06);border-radius:12px;padding:10px 12px;">${renderDealHistory()}</div>
       </div>
 
       <div class="deal-steps" style="display:flex;justify-content:space-between;margin-bottom:20px;padding:0 10px;">

@@ -98,8 +98,13 @@ if (isStaff && deal.status === 'disputed') {
   // Отзыв (если уже оставлен)
   const review = db.prepare('SELECT id, rating, text FROM reviews WHERE deal_id = ?').get(deal.id);
 
+  const buyerUser = db.prepare('SELECT username FROM users WHERE id = ?').get(deal.buyer_id);
+  const sellerUser = db.prepare('SELECT username FROM users WHERE id = ?').get(deal.seller_id);
   res.json({
     deal: {
+      buyer_name: buyerUser ? buyerUser.username : '',
+      seller_name: sellerUser ? sellerUser.username : '',
+      seller_done_at: deal.seller_done_at || null,
       id: deal.id,
       amount: deal.amount,
       commission: deal.commission,
@@ -124,6 +129,7 @@ router.post('/:id/seller-done', authRequired, (req, res) => {
   if (deal.status !== 'pending') return res.status(400).json({ error: 'Сделка уже выполнена или отменена' });
 
   dealsRepo.updateStatus(deal.id, 'waiting_confirmation');
+  db.prepare('UPDATE deals SET seller_done_at = CURRENT_TIMESTAMP WHERE id = ?').run(deal.id);
   res.json({ ok: true, status: 'waiting_confirmation' });
 });
 

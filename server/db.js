@@ -460,3 +460,5 @@ try {
 try { db.exec("ALTER TABLE products ADD COLUMN uc_amount INTEGER"); console.log('[DB] Добавлена колонка uc_amount'); } catch(e) {}
 
 try { db.exec("ALTER TABLE products ADD COLUMN keys TEXT"); console.log('[DB] Добавлена колонка keys'); } catch(e) {}
+
+try { db.exec("ALTER TABLE deals ADD COLUMN seller_done_at TEXT"); console.log('[DB] deals.seller_done_at добавлен'); } catch(e) {}

@@ -12,7 +12,7 @@ router.get('/', authRequired, (req, res) => {
     SELECT d.*, 
            (SELECT text FROM messages WHERE deal_id = d.id ORDER BY id DESC LIMIT 1) as last_message,
            (SELECT created_at FROM messages WHERE deal_id = d.id ORDER BY id DESC LIMIT 1) as last_message_at,
-           (SELECT COUNT(*) FROM messages WHERE deal_id = d.id AND sender_id != ? AND is_read = 0) as unread_count,
+           (SELECT COUNT(*) FROM messages WHERE deal_id = d.id AND sender_id != ? AND COALESCE(is_read, 0) = 0) as unread_count,
            u.username as partner_name, u.avatar as partner_avatar
     FROM deals d
     JOIN users u ON u.id = CASE WHEN d.buyer_id = ? THEN d.seller_id ELSE d.buyer_id END

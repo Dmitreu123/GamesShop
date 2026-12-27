@@ -89,7 +89,7 @@ async function updateGlobalUnreadBadge() {
         const totalUnread = chats.reduce((sum, c) => sum + (c.unread_count || 0), 0);
         
         // Ищем иконку "Чаты" в нижнем меню
-        const chatNavLink = document.querySelector('a[href="/chats.html"]');
+        const chatNavLink = document.querySelector('a[href*="chats.html"]');
         if (chatNavLink) {
             // Удаляем старый бейдж, если есть
             let badge = chatNavLink.querySelector('.unread-badge');
@@ -99,7 +99,8 @@ async function updateGlobalUnreadBadge() {
                     badge.className = 'unread-badge';
                     badge.style.cssText = 'position:absolute; top:-5px; right:-10px; background:#f44336; color:#fff; font-size:10px; font-weight:bold; border-radius:10px; padding:2px 5px; min-width:14px; text-align:center; border: 2px solid #121212;';
                     chatNavLink.style.position = 'relative'; // Чтобы бейдж позиционировался относительно иконки
-                    chatNavLink.appendChild(badge);
+                    chatNavLink.style.position = 'relative';
+        chatNavLink.appendChild(badge);
                 }
                 badge.textContent = totalUnread;
             } else if (badge) {

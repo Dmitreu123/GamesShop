@@ -142,7 +142,7 @@ function renderOrderCard() {
 
 /* ---------- История сообщений ---------- */
 
-async function loadMessages() {
+async function loadMessages_orig() {
     const container = document.getElementById('chatMessages');
     container.innerHTML = '<div style="text-align:center;padding:20px;color:var(--text-dim);"><i class="fas fa-spinner fa-spin"></i></div>';
 
@@ -191,7 +191,14 @@ function appendMessage(msg, scroll = true) {
         <div class="chat-msg-bubble">${escapeHTML(msg.text)}</div>
         <div class="chat-msg-time">${formatTime(msg.created_at)}</div>
     `;
-    container.appendChild(div);
+    if (msg.sender_id !== getMe() && Number(msg.is_read) === 0) {
+    div.classList.add('unread-msg');
+    div.style.borderLeft = '3px solid #ff4d6d';
+    div.style.background = 'rgba(255,77,109,0.08)';
+    div.style.borderRadius = '10px';
+    div.style.paddingLeft = '8px';
+  }
+  container.appendChild(div);
 
     if (scroll) scrollBottom();
 }
