@@ -142,7 +142,7 @@ function renderOrderCard() {
 
 /* ---------- История сообщений ---------- */
 
-async function loadMessages_orig() {
+async function loadMessages() {
     const container = document.getElementById('chatMessages');
     container.innerHTML = '<div style="text-align:center;padding:20px;color:var(--text-dim);"><i class="fas fa-spinner fa-spin"></i></div>';
 
