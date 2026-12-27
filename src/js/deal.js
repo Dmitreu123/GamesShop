@@ -50,7 +50,7 @@ function showDealModal(title, text, iconClass, onConfirm) {
 
   titleEl.textContent = title;
   textEl.innerHTML = text;
-  iconEl.innerHTML = `<i class="${iconClass}"></i>`;
+  iconEl.innerHTML = `<i class="fas ${String(iconClass).replace(/^fas\s*/, "")}"></i>`;
   confirmBtn.onclick = async () => {
     confirmBtn.disabled = true;
     confirmBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i>';
@@ -246,7 +246,8 @@ function bindEvents() {
     showDealModal('Подтвердить получение?', 'После этого продавец получит оплату, а сделка будет завершена.', 'fa-check-circle', async () => {
       try {
         const res = await fetch(`/api/deals/${deal.id}/confirm`, { method: 'POST', headers: { Authorization: `Bearer ${getToken()}` } });
-        if (!res.ok) throw new Error('Ошибка');
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) throw new Error(data.error || 'Ошибка');
         showToast('Сделка подтверждена!', 'success');
         loadDeal();
       } catch (err) { showToast(err.message, 'error'); }
@@ -257,7 +258,8 @@ function bindEvents() {
     showDealModal('Отменить сделку?', 'Деньги вернутся покупателю, а товар снова станет активным.', 'fa-times-circle', async () => {
       try {
         const res = await fetch(`/api/deals/${deal.id}/cancel`, { method: 'POST', headers: { Authorization: `Bearer ${getToken()}` } });
-        if (!res.ok) throw new Error('Ошибка');
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) throw new Error(data.error || 'Ошибка');
         showToast('Сделка отменена', 'info');
         loadDeal();
       } catch (err) { showToast(err.message, 'error'); }
@@ -268,7 +270,8 @@ function bindEvents() {
     showDealModal('Открыть спор?', 'Деньги останутся замороженными до решения администратора.', 'fa-exclamation-triangle', async () => {
       try {
         const res = await fetch(`/api/deals/${deal.id}/dispute`, { method: 'POST', headers: { Authorization: `Bearer ${getToken()}` } });
-        if (!res.ok) throw new Error('Ошибка');
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) throw new Error(data.error || 'Ошибка');
         showToast('Спор открыт!', 'success');
         loadDeal();
       } catch (err) { showToast(err.message, 'error'); }
@@ -279,7 +282,8 @@ function bindEvents() {
     showDealModal('Подтвердить выполнение?', 'Убедитесь, что вы передали товар. Покупатель получит уведомление.', 'fa-paper-plane', async () => {
       try {
         const res = await fetch(`/api/deals/${deal.id}/seller-done`, { method: 'POST', headers: { Authorization: `Bearer ${getToken()}` } });
-        if (!res.ok) throw new Error('Ошибка');
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) throw new Error(data.error || 'Ошибка');
         showToast('Статус обновлён!', 'success');
         loadDeal();
       } catch (err) { showToast(err.message, 'error'); }

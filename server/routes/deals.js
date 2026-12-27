@@ -131,7 +131,7 @@ router.post('/:id/confirm', authRequired, (req, res) => {
   const deal = dealsRepo.byId(Number(req.params.id));
   if (!deal) return res.status(404).json({ error: 'Не найдена' });
   if (deal.buyer_id !== req.user.id) return res.status(403).json({ error: 'Нет доступа' });
-  if (deal.status !== 'pending')     return res.status(400).json({ error: 'Сделка уже завершена' });
+  if (deal.status !== 'pending' && deal.status !== 'waiting_confirmation') return res.status(400).json({ error: 'Сделка уже завершена или отменена' });
 
   completeDeal(deal);
   txRepo.create({
