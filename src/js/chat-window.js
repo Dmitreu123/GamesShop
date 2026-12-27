@@ -154,11 +154,15 @@ async function loadMessages() {
         if (!res.ok) throw new Error('Не удалось загрузить сообщения');
 
         const messages = await res.json();
+      try {
+        const dr = await fetch(`/api/deals/${dealId}`, { headers: { Authorization: `Bearer ${getToken()}` } });
+        if (dr.ok) { const dd = await dr.json(); window.__chatReview = dd.review || null; }
+      } catch(e) {}
         container.innerHTML = '';
 
         // Если сделка завершена — показываем инфо-блок
         if (deal.status === 'completed') {
-            appendSystemMessage('Получение подтверждено автоматически');
+            appendSystemMessage('Сделка успешно завершена');
         }
 
         if (messages.length === 0) {
@@ -169,8 +173,18 @@ async function loadMessages() {
 
         // Если сделка завершена — кнопка "Оставить отзыв"
         if (deal.status === 'completed' && deal.is_buyer) {
-            appendReviewButton();
-        }
+    if (window.__chatReview) {
+      const cont = document.getElementById('chatMessages');
+      const div = document.createElement('div');
+      div.className = 'chat-msg-system';
+      div.style.cssText = 'text-align:center;padding:10px 0;color:#4caf50;font-size:13px;';
+      div.textContent = 'Вы уже оставили отзыв';
+      cont.appendChild(div);
+      scrollBottom();
+    } else {
+      appendReviewButton();
+    }
+  }
 
         scrollBottom();
     } catch (err) {
@@ -229,7 +243,8 @@ function appendReviewButton() {
       partner,
       onSuccess: () => {
         btn.disabled = true;
-        btn.innerHTML = '<i class="fas fa-check"></i> Отзыв оставлен';
+      window.__chatReview = { rating: 5, text: '' };
+      btn.innerHTML = '<i class="fas fa-check"></i> Отзыв оставлен';
         btn.style.opacity = '0.7';
         if (partner?.username) {
           setTimeout(() => { location.href = '/reviews.html?user=' + encodeURIComponent(partner.username); }, 800);
