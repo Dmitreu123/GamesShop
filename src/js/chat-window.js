@@ -191,7 +191,7 @@ function appendMessage(msg, scroll = true) {
         <div class="chat-msg-bubble">${escapeHTML(msg.text)}</div>
         <div class="chat-msg-time">${formatTime(msg.created_at)}</div>
     `;
-    if (msg.sender_id !== getMe() && Number(msg.is_read) === 0) {
+    if (msg.sender_id !== (getUser()?.id) && Number(msg.is_read) === 0) {
     div.classList.add('unread-msg');
     div.style.borderLeft = '3px solid #ff4d6d';
     div.style.background = 'rgba(255,77,109,0.08)';
