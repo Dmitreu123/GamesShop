@@ -1224,3 +1224,33 @@ main, main.container, #profileMain { padding-bottom: 12px !important; min-height
 }
 .home-why-title { color: #fff; font-size: 13px; font-weight: 800; }
 .home-why-desc { color: #8b98a5; font-size: 11.5px; line-height: 1.35; }
+
+/* === SELL HEADER ALIGN === */
+.header-inner { display: flex !important; align-items: center !important; justify-content: space-between !important; gap: 10px !important; }
+.header-inner .logo { flex-shrink: 0 !important; }
+.header-inner .nav-actions { margin-left: auto !important; display: flex !important; align-items: center !important; gap: 8px !important; flex-shrink: 0 !important; }
+.header-inner #authSlot { display: inline-flex !important; align-items: center !important; }
+
+/* === FIX SELL HEADER ORDER: LOGO LEFT, BALANCE+RIGHT, SEARCH BELOW === */
+.header-inner {
+  display: flex !important;
+  flex-wrap: wrap !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 10px !important;
+}
+.header-inner .logo { order: 1 !important; flex: 0 0 auto !important; }
+.header-inner .nav-actions {
+  order: 2 !important;
+  margin-left: auto !important;
+  display: flex !important;
+  align-items: center !important;
+  gap: 8px !important;
+  flex-shrink: 0 !important;
+}
+.header-inner .search-bar {
+  order: 3 !important;
+  flex: 0 0 100% !important;
+  width: 100% !important;
+  max-width: 100% !important;
+}

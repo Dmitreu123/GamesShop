@@ -84,10 +84,10 @@ if (isStaff && deal.status === 'disputed') {
     transfer_type: product.transfer_type,
     images: db.prepare('SELECT url FROM product_images WHERE product_id = ? ORDER BY id').all(product.id),
     // Приватные данные — только покупателю после покупки
-    login:      (isBuyer && deal.status !== 'cancelled') ? product.login : null,
-    password:   (isBuyer && deal.status !== 'cancelled') ? product.password : null,
-    account_id: (isBuyer && deal.status !== 'cancelled') ? product.account_id : null,
-    comment:    (isBuyer && deal.status !== 'cancelled') ? product.comment : null
+    login: (deal.status !== 'cancelled') ? product.login : null,
+    password: (deal.status !== 'cancelled') ? product.password : null,
+    account_id: (deal.status !== 'cancelled') ? product.account_id : null,
+    comment: (deal.status !== 'cancelled') ? product.comment : null
   } : null;
 
   // Партнёр
@@ -107,6 +107,7 @@ if (isStaff && deal.status === 'disputed') {
       status: deal.status,
       created_at: deal.created_at,
       confirmed_at: deal.confirmed_at,
+      auto_confirm: deal.auto_confirm,
       is_buyer: isBuyer,
       is_seller: isSeller
     },
@@ -114,6 +115,16 @@ if (isStaff && deal.status === 'disputed') {
     partner,
     review: review || null
   });
+});
+
+router.post('/:id/seller-done', authRequired, (req, res) => {
+  const deal = dealsRepo.byId(Number(req.params.id));
+  if (!deal) return res.status(404).json({ error: 'Сделка не найдена' });
+  if (deal.seller_id !== req.user.id) return res.status(403).json({ error: 'Нет доступа' });
+  if (deal.status !== 'pending') return res.status(400).json({ error: 'Сделка уже выполнена или отменена' });
+
+  dealsRepo.updateStatus(deal.id, 'waiting_confirmation');
+  res.json({ ok: true, status: 'waiting_confirmation' });
 });
 
 router.post('/:id/confirm', authRequired, (req, res) => {

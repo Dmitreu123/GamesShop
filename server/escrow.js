@@ -34,7 +34,7 @@ export function completeDeal(deal) {
       amount: deal.commission,
       status: 'success',
       method: 'balance',
-      description: `Комиссия 15% по сделке #${deal.id}`
+      description: `Комиссия ${deal.commission} ₽ по сделке #${deal.id}`
     });
   }
 }
