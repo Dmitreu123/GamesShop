@@ -96,17 +96,20 @@ router.post('/users/:id/role', authRequired, adminRequired, (req, res) => {
 
 // === 4. СПОРЫ (Доступны Админу и Модератору) ===
 router.get('/disputes', authRequired, adminOrModeratorRequired, (req, res) => {
-  const disputes = db.prepare(`
-    SELECT d.*, 
-           u1.username as buyer_name, u1.email as buyer_email,
-           u2.username as seller_name, u2.email as seller_email
+  const status = String(req.query.status || 'open');
+  let where = "WHERE d.status = 'disputed'";
+  if (status === 'resolved') where = 'WHERE d.dispute_resolved = 1';
+  else if (status === 'all') where = "(d.status = 'disputed' OR d.dispute_resolved = 1)";
+  const rows = db.prepare(`
+    SELECT d.*, u1.username AS buyer_name, u2.username AS seller_name,
+      (SELECT title FROM products WHERE id = d.product_id) AS product_title
     FROM deals d
-    JOIN users u1 ON u1.id = d.buyer_id
-    JOIN users u2 ON u2.id = d.seller_id
-    WHERE d.status = 'disputed'
+    LEFT JOIN users u1 ON u1.id = d.buyer_id
+    LEFT JOIN users u2 ON u2.id = d.seller_id
+    ${where}
     ORDER BY d.id DESC
   `).all();
-  res.json({ disputes });
+  res.json({ disputes: rows });
 });
 
 router.post('/disputes/:id/resolve', authRequired, adminOrModeratorRequired, (req, res) => {

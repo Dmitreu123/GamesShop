@@ -44,6 +44,26 @@
 .support-status-btn{padding:6px 10px;border-radius:8px;background:#161d22;border:1px solid #263238;color:#cbd5e1;font-size:12px;font-weight:600;cursor:pointer}
 .support-status-btn.active{border-color:#00e5ff;color:#00e5ff;background:rgba(0,229,255,.12)}
 </style>
+
+<style id="admin-responsive-fixes">
+  body { max-width: 1180px !important; margin: 0 auto !important; padding: 16px !important; box-sizing: border-box !important; width: 100% !important; }
+  .tabs { display: flex !important; flex-wrap: wrap !important; gap: 8px !important; }
+  .tab-btn { flex: 1 1 auto; min-width: 110px; padding: 10px 12px !important; }
+  #stats-container { display: grid !important; grid-template-columns: repeat(4, minmax(0, 1fr)) !important; gap: 12px !important; width: 100% !important; }
+  #stats-container .card { margin: 0 !important; width: 100% !important; box-sizing: border-box !important; }
+  .tab-content { overflow-x: auto !important; width: 100% !important; }
+  #tab-users table, #tab-disputes table, #tab-support table { width: 100% !important; min-width: 640px; }
+  .controls { flex-wrap: wrap !important; gap: 10px !important; }
+  .controls input, .controls select { flex: 1 1 180px; width: auto !important; min-width: 140px; }
+  .support-filters { flex-wrap: wrap !important; gap: 8px !important; }
+  @media (max-width: 720px) {
+    body { padding: 12px 10px 30px !important; }
+    #stats-container { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
+    .tab-btn { font-size: 12px !important; padding: 9px 8px !important; min-width: 92px; }
+    table th, table td { padding: 9px 8px !important; font-size: 12px !important; }
+  }
+</style>
+
 </head>
 <body>
   <div class="header">
@@ -93,7 +113,11 @@
 
   <!-- ВКЛАДКА: СПОРЫ -->
   <div id="tab-disputes" class="tab-content">
-    <table>
+  <div class="support-filters" id="disputeFilters">
+    <button class="support-filter-pill active" data-status="open" onclick="setAdminDisputeFilter('open')">Все</button>
+    <button class="support-filter-pill" data-status="resolved" onclick="setAdminDisputeFilter('resolved')">Завершённые</button>
+  </div>
+  <table>
       <thead>
         <tr>
           <th>ID</th>

@@ -10,7 +10,7 @@ function switchTab(tabId) {
   document.getElementById(`tab-${tabId}`).classList.add('active');
   document.querySelector(`.tab-btn[data-tab="${tabId}"]`).classList.add('active');
 
-  if (tabId === 'stats') loadStats();
+  if (tabId === 'stats') loadStats(); setTimeout(filterStatsForRole, 100);
   if (tabId === 'users') loadUsers();
   if (tabId === 'disputes') loadDisputes();
 if (tabId === 'support') loadSupportChats();
@@ -79,83 +79,30 @@ async function loadUsers() {
 // --- СПОРЫ ---
 async function loadDisputes() {
   try {
-    const res = await fetch('/api/admin/disputes', { headers });
+    const st = adminDisputeFilter || 'open';
+    const res = await fetch('/api/admin/disputes?status=' + encodeURIComponent(st), { headers });
     const data = await res.json();
     const tbody = document.getElementById('disputes-list');
-    
-    if (!data.disputes || data.disputes.length === 0) {
-      tbody.innerHTML = '<tr><td colspan="6" style="text-align:center;">Активных споров нет</td></tr>';
+    const disputes = Array.isArray(data.disputes) ? data.disputes : [];
+    if (!disputes.length) {
+      tbody.innerHTML = '<tr><td colspan="6" style="text-align:center;">' + (st === 'resolved' ? 'Завершённых споров нет' : 'Активных споров нет') + '</td></tr>';
       return;
     }
-
-    tbody.innerHTML = data.disputes.map(d => `
-      <tr>
-        <td>${d.id}</td>
-        <td>${d.product_title}</td>
-        <td>${d.buyer_name} <br><small style="color:#888">${d.buyer_email}</small></td>
-        <td>${d.seller_name} <br><small style="color:#888">${d.seller_email}</small></td>
-<td>${d.amount} ₽</td>
-<td>
-  <button class="btn" style="background:#2196f3; color:#fff; margin-right:5px;" onclick="window.open('/deal.html?id=${d.id}', '_blank')">💬 В чат</button>
-  <button class="btn btn-ban" onclick="resolveDispute(${d.id}, 'buyer')">За покупателя</button>
-  <button class="btn btn-unban" onclick="resolveDispute(${d.id}, 'seller')">За продавца</button>
-</td>
-      </tr>
-    `).join('');
+    tbody.innerHTML = disputes.map(d => {
+      const isResolved = Number(d.dispute_resolved) === 1;
+      const action = isResolved
+        ? '<span style="color:#4caf50;font-weight:bold;">Завершён' + (d.dispute_winner === 'buyer' ? ' (покупатель)' : d.dispute_winner === 'seller' ? ' (продавец)' : '') + '</span>'
+        : '<button class="btn" style="background:#2196f3;color:#fff" onclick="resolveDispute(' + d.id + ', \'buyer\')">Покупателю</button> <button class="btn" style="background:#4caf50;color:#fff" onclick="resolveDispute(' + d.id + ', \'seller\')">Продавцу</button>';
+      return '<tr><td>' + d.id + '</td><td>' + escapeHTML(d.product_title || '') + '</td><td>' + escapeHTML(d.buyer_name || '') + '</td><td>' + escapeHTML(d.seller_name || '') + '</td><td>' + (d.amount || 0) + ' ₽</td><td>' + action + '</td></tr>';
+    }).join('');
   } catch (e) { console.error(e); }
 }
 
-// --- ДЕЙСТВИЯ ---
-window.ban = async (id) => {
-  const reason = prompt('Причина бана:', 'Нарушение правил');
-  if (reason === null) return;
-  await fetch(`/api/admin/users/${id}/ban`, { method: 'POST', headers, body: JSON.stringify({ reason }) });
-  loadUsers();
-};
-
-window.unban = async (id) => {
-  if (!(await window.adminConfirm('Разбанить пользователя?'))) return;
-  await fetch(`/api/admin/users/${id}/unban`, { method: 'POST', headers });
-  loadUsers();
-};
-
-window.toggleModerator = async (id, currentRole) => {
-  const newRole = currentRole === 'moderator' ? 'user' : 'moderator';
-  if (!(await window.adminConfirm(`Сменить роль на ${newRole}?`))) return;
-  await fetch(`/api/admin/users/${id}/role`, { method: 'POST', headers, body: JSON.stringify({ role: newRole }) });
-  loadUsers();
-};
-
-window.resolveDispute = async (dealId, winner) => {
-  if (!(await window.adminConfirm(`Решить спор в пользу ${winner === 'buyer' ? 'покупателя' : 'продавца'}?`))) return;
-  await fetch(`/api/admin/disputes/${dealId}/resolve`, { method: 'POST', headers, body: JSON.stringify({ winner }) });
+window.setAdminDisputeFilter = (st) => {
+  adminDisputeFilter = st;
+  document.querySelectorAll('#disputeFilters .support-filter-pill').forEach(b => b.classList.toggle('active', b.dataset.status === st));
   loadDisputes();
 };
-
-// --- СОБЫТИЯ ПОИСКА И СОРТИРОВКИ ---
-let searchTimeout;
-document.getElementById('search')?.addEventListener('input', () => {
-  clearTimeout(searchTimeout);
-  searchTimeout = setTimeout(loadUsers, 500);
-});
-document.getElementById('sort')?.addEventListener('change', loadUsers);
-
-// === ПРОВЕРКА РОЛИ ДЛЯ ИНТЕРФЕЙСА ===
-const myRole = localStorage.getItem('games_shop_role');
-if (myRole !== 'admin') {
-  const usersTab = document.querySelector('.tab-btn[data-tab="users"]');
-  if (usersTab) usersTab.style.display = 'none';
-}
-// Запуск
-switchTab('stats');
-
-
-// === ЛОГИКА ПОДДЕРЖКИ ===
-let adminSupportFilter = 'all';
-let currentSupportChatId = null;
-let supportInterval = null;
-let supportNames = {};
-
 async function loadSupportChats() {
   const tbody = document.getElementById('support-list');
   try {
@@ -289,3 +236,12 @@ window.adminConfirm = function(message, title='Подтвердите дейст
     o.onclick=(e)=>{if(e.target===o)done(false);};
   });
 };
+
+function filterStatsForRole() {
+  const role = localStorage.getItem('games_shop_role') || 'user';
+  if (role !== 'admin') {
+    document.querySelectorAll('#stats-container .card').forEach(c => {
+      if ((c.textContent || '').includes('Комиссии')) c.remove();
+    });
+  }
+}

@@ -117,8 +117,8 @@ router.get('/admin/chats', authRequired, adminRequired, (req, res) => {
 
     let rows;
     if (status === 'all') {
-        rows = db.prepare(base + ' ORDER BY COALESCE(last_at, c.created_at) DESC').all();
-    } else {
+    rows = db.prepare(base + " WHERE c.status != 'closed' ORDER BY COALESCE(last_at, c.created_at) DESC").all();
+  } else {
         rows = db.prepare(base + ' WHERE c.status = ? ORDER BY COALESCE(last_at, c.created_at) DESC').all(status);
     }
     res.json(rows.map(formatChat));
