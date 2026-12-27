@@ -114,7 +114,7 @@ export function openReviewModal({ dealId, product, partner, onSuccess }) {
           'Content-Type': 'application/json',
           ...(token ? { Authorization: 'Bearer ' + token } : {})
         },
-        body: JSON.stringify({ dealId: Number(dealId), rating, text })
+        body: JSON.stringify({ dealId: Number(dealId), deal_id: Number(dealId), rating, text })
       });
       const data = await res.json().catch(() => ({}));
       if (!res.ok) throw new Error(data.error || 'Ошибка отправки отзыва');

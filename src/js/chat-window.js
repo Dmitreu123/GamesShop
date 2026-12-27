@@ -216,7 +216,8 @@ function appendReviewButton() {
     btn.innerHTML = '<i class="fas fa-star"></i> Оставить отзыв';
     btn.onclick = () => {
     openReviewModal({
-      dealId: deal?.id,
+      product: product ? { ...product, price: deal?.amount } : product,
+      dealId: (deal && deal.id) ? deal.id : Number(new URLSearchParams(location.search).get('deal') || 0),
       product,
       partner,
       onSuccess: () => {

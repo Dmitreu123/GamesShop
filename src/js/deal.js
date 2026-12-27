@@ -2,6 +2,7 @@ import './auth.js';
 import './nav.js';
 import { getToken, isLoggedIn } from './auth.js';
 import { escapeHTML, formatPrice, showToast } from './utils.js';
+import { openReviewModal } from './review-modal.js';
 
 let deal = null;
 let product = null;
@@ -118,7 +119,11 @@ function renderActions() {
       </div>`;
     }
     if (st === 'completed') {
+      const reviewBlock = review
+        ? `<div style="text-align:center;padding:12px;background:rgba(76,175,80,0.08);border:1px solid rgba(76,175,80,0.3);border-radius:10px;color:#4caf50;font-size:14px;margin-bottom:10px;"><i class="fas fa-star"></i> Вы уже оставили отзыв</div>`
+        : `<button id="leaveReviewBtn" style="width:100%;padding:14px;background:linear-gradient(135deg,#00e5ff,#7b2ff7);color:#061014;border:none;border-radius:8px;font-weight:800;cursor:pointer;font-size:16px;margin-bottom:10px;"><i class="fas fa-star"></i> Оставить отзыв</button>`;
       return `<div style="text-align:center;color:#4caf50;font-weight:bold;padding:15px;background:rgba(76,175,80,0.1);border-radius:8px;margin-bottom:10px;">✅ Сделка успешно завершена</div>
+        ${reviewBlock}
         <button id="disputeBtn" style="background:transparent;border:1px solid #ff2e63;color:#ff2e63;width:100%;padding:12px;border-radius:8px;font-weight:bold;cursor:pointer;margin-bottom:15px;"><i class="fas fa-exclamation-triangle"></i> Открыть спор (возврат)</button>`;
     }
   }
@@ -229,6 +234,15 @@ function renderDeal() {
 }
 
 function bindEvents() {
+  document.getElementById('leaveReviewBtn')?.addEventListener('click', () => {
+    openReviewModal({
+      dealId: deal.id,
+      product: product ? { ...product, price: deal.amount } : product,
+      partner,
+      onSuccess: () => { loadDeal(); }
+    });
+  });
+
   document.getElementById('dataToggle')?.addEventListener('click', () => {
     const block = document.getElementById('dataBlock');
     const btn = document.getElementById('dataToggle');
