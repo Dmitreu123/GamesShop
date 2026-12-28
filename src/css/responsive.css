@@ -1279,3 +1279,13 @@ main, main.container, #profileMain { padding-bottom: 12px !important; min-height
 /* === PRODUCT PAGE PRICE COLOR === */
 .product-page-price { color: #ffffff !important; }
 .product-page-price.has-discount { color: #ff4d6d !important; }
+
+/* === PRODUCT PAGE PRICE WHITE UNLESS DISCOUNT === */
+.product-page-price:not(.has-discount) { color: #ffffff !important; }
+.product-page-price.has-discount { color: #ff4d6d !important; }
+
+/* === ADMIN CONTROLS ON MOBILE === */
+@media (max-width: 720px) {
+  .controls { flex-direction: column !important; align-items: stretch !important; }
+  .controls input, .controls select { width: 100% !important; max-width: 100% !important; flex: 1 1 auto !important; min-width: 0 !important; }
+}

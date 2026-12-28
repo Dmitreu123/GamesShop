@@ -135,7 +135,7 @@ isOwner = me && me.id === product.seller_id;
                     }
                 </div>
 
-${!isOwner ? `
+${(!isOwner && !isStaff) ? `
     <button class="product-buy-btn" id="buyBtn">
         <i class="fas fa-shopping-cart"></i> Купить
     </button>

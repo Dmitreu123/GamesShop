@@ -54,7 +54,7 @@ async function loadUsers() {
     }
 
     tbody.innerHTML = data.users.map(u => `
-      <tr class="${u.is_banned ? 'banned' : ''}">
+      <tr class="${u.is_banned ? 'banned' : ''}" onclick="if(event.target.closest('button'))return; openAdminUser(${u.id});" style="cursor:pointer;">
         <td>${u.id}</td>
         <td>${u.username}</td>
         <td>${u.email}</td>
