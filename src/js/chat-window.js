@@ -74,6 +74,47 @@ await loadMessages();
 
 /* ---------- Шапка ---------- */
 
+
+async function loadMessages() {
+  const container = document.getElementById('chatMessages');
+  if (!container) return;
+  try {
+    const token = getToken();
+    const res = await fetch(`/api/chats/${dealId}`, { headers: { Authorization: 'Bearer ' + token } });
+    if (!res.ok) throw new Error('Ошибка загрузки сообщений');
+    const messages = await res.json();
+    container.innerHTML = '';
+
+    // Проверяем отзыв по сделке (один раз)
+    try {
+      const dr = await fetch(`/api/deals/${dealId}`, { headers: { Authorization: 'Bearer ' + token } });
+      if (dr.ok) { const dd = await dr.json(); window.__chatReview = dd.review || null; }
+    } catch(e) {}
+
+    if (deal && deal.status === 'completed') {
+      appendSystemMessage('Сделка успешно завершена');
+    }
+
+    if (!messages.length) {
+      appendSystemMessage('Начните диалог');
+    } else {
+      messages.forEach(m => appendMessage(m, false));
+    }
+
+    if (deal && deal.status === 'completed' && deal.is_buyer) {
+      if (window.__chatReview) {
+        appendSystemMessage('Вы уже оставили отзыв');
+      } else {
+        appendReviewButton();
+      }
+    }
+
+    scrollBottom();
+  } catch (err) {
+    container.innerHTML = `<div style="text-align:center;padding:20px;color:var(--danger);">${escapeHTML(err.message)}</div>`;
+  }
+}
+
 function renderHeader() {
   if (!product && deal && deal.product_title) {
     product = { title: deal.product_title, price: deal.amount, icon: 'fas fa-box', images: [] };

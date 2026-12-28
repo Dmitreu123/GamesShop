@@ -143,9 +143,9 @@ router.get('/:username/profile', authOptional, (req, res) => {
   const counts = {
     products_active: db.prepare("SELECT COUNT(*) AS c FROM products WHERE seller_id = ? AND status IN ('active','pending','rejected')").get(user.id).c,
     products_sold:   db.prepare("SELECT COUNT(*) AS c FROM deals WHERE seller_id = ? AND status = 'completed'").get(user.id).c,
-    purchases_active: db.prepare("SELECT COUNT(*) AS c FROM deals WHERE buyer_id = ? AND status = 'pending'").get(user.id).c,
+    purchases_active: db.prepare("SELECT COUNT(*) AS c FROM deals WHERE buyer_id = ? AND status IN ('pending','waiting_confirmation','disputed')").get(user.id).c,
     purchases_done:   db.prepare("SELECT COUNT(*) AS c FROM deals WHERE buyer_id = ? AND status = 'completed'").get(user.id).c,
-    sales_active:     db.prepare("SELECT COUNT(*) AS c FROM deals WHERE seller_id = ? AND status = 'pending'").get(user.id).c,
+    sales_active:     db.prepare("SELECT COUNT(*) AS c FROM deals WHERE seller_id = ? AND status IN ('pending','waiting_confirmation','disputed')").get(user.id).c,
     sales_done:       db.prepare("SELECT COUNT(*) AS c FROM deals WHERE seller_id = ? AND status = 'completed'").get(user.id).c
   };
 
