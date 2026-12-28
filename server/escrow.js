@@ -1,4 +1,4 @@
-import { dealsRepo, usersRepo, txRepo } from './db.js';
+import { dealsRepo, usersRepo, txRepo, payoutHoldsRepo } from './db.js';
 import db from './db.js';
 
 const AUTO_CONFIRM_DAYS = 7;
@@ -10,21 +10,26 @@ export function autoConfirmDate() {
 }
 
 export function completeDeal(deal) {
+  // 1. Покупатель: разморозка эскроу
   usersRepo.unfreeze(deal.buyer_id, deal.amount);
-  usersRepo.payout(deal.seller_id, deal.payout);
+
+  // 2. Продавец: выплата в холд на 24 часа
+  const releaseAt = new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString().slice(0, 19).replace('T', ' ');
+  payoutHoldsRepo.create(deal.seller_id, deal.id, deal.payout, releaseAt);
+  txRepo.create({
+    user_id: deal.seller_id,
+    type: 'payout_hold',
+    amount: deal.payout,
+    status: 'pending',
+    description: `Выплата по сделке #${deal.id} в заморозке 24ч (комиссия ${deal.commission} ₽)`
+  });
+
+  // 3. Сделки
   usersRepo.incrementDeals(deal.buyer_id);
   usersRepo.incrementDeals(deal.seller_id);
   dealsRepo.updateStatus(deal.id, 'completed');
 
-  txRepo.create({
-    user_id: deal.seller_id,
-    type: 'payout',
-    amount: deal.payout,
-    status: 'completed',
-    description: `Выплата по сделке #${deal.id} (комиссия ${deal.commission} ₽)`
-  });
-
-  // 💰 Комиссия админу площадки
+  // 4. Комиссия админу — сразу (без холда)
   const admin = usersRepo.findAdmin();
   if (admin && deal.commission > 0) {
     usersRepo.updateBalance(admin.id, deal.commission);
@@ -37,6 +42,28 @@ export function completeDeal(deal) {
       description: `Комиссия ${deal.commission} ₽ по сделке #${deal.id}`
     });
   }
+}
+
+export function startPayoutHoldWorker() {
+  setInterval(() => {
+    try {
+      const due = payoutHoldsRepo.due();
+      for (const h of due) {
+        usersRepo.payout(h.seller_id, h.amount);
+        payoutHoldsRepo.release(h.id);
+        txRepo.create({
+          user_id: h.seller_id,
+          type: 'payout',
+          amount: h.amount,
+          status: 'completed',
+          method: 'balance',
+          description: `Выплата по сделке #${h.deal_id} разморожена`
+        });
+      }
+      if (due.length) console.log('⏳ Разморожено выплат:', due.length);
+    } catch(e) { console.error('payout hold worker:', e); }
+  }, 60 * 1000);
+  console.log('⏳ Payout hold worker запущен (проверка раз в минуту)');
 }
 
 export function startEscrowWorker() {

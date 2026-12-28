@@ -6,6 +6,7 @@ import path from 'path';
 import fs from 'fs';
 import { fileURLToPath } from 'url';
 import { usersRepo, reviewsRepo } from '../db.js';
+import { payoutHoldsRepo } from '../db.js';
 import db from '../db.js';
 import { signToken, authRequired, authOptional } from '../auth.js';
 
@@ -110,7 +111,8 @@ router.post('/login', (req, res) => {
 router.get('/me', authRequired, (req, res) => {
   const user = usersRepo.findById(req.user.id);
   if (!user) return res.status(404).json({ error: 'Не найден' });
-  res.json(user);
+  const hold = payoutHoldsRepo.totalBySeller(user.id);
+  res.json({ ...user, payout_hold: hold.total || 0, payout_hold_until: hold.until || null });
 });
 
 router.get('/:username', (req, res) => {
@@ -147,7 +149,8 @@ router.get('/:username/profile', authOptional, (req, res) => {
     sales_done:       db.prepare("SELECT COUNT(*) AS c FROM deals WHERE seller_id = ? AND status = 'completed'").get(user.id).c
   };
 
-  res.json({ user, counts });
+  const hold = payoutHoldsRepo.totalBySeller(user.id);
+  res.json({ user: { ...user, payout_hold: hold.total || 0, payout_hold_until: hold.until || null }, counts: counts });
 });
 
 /* ---------- GET /api/users/:username/products?status=active|sold ---------- */

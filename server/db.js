@@ -466,3 +466,26 @@ try { db.exec("ALTER TABLE deals ADD COLUMN seller_done_at TEXT"); console.log('
 try { db.exec("ALTER TABLE deals ADD COLUMN dispute_resolved INTEGER DEFAULT 0"); db.exec("ALTER TABLE deals ADD COLUMN dispute_winner TEXT"); console.log('[DB] dispute columns added'); } catch(e) {}
 
 try { db.exec("ALTER TABLE products ADD COLUMN reject_reason TEXT"); console.log('[DB] reject_reason added'); } catch(e) {}
+
+// === PAYOUT HOLDS (заморозка выплат продавцу 24ч) ===
+try {
+  db.exec(`CREATE TABLE IF NOT EXISTS payout_holds (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    seller_id INTEGER NOT NULL,
+    deal_id INTEGER NOT NULL,
+    amount REAL NOT NULL,
+    release_at TEXT NOT NULL,
+    released INTEGER DEFAULT 0,
+    created_at TEXT DEFAULT CURRENT_TIMESTAMP
+  )`);
+  console.log('[DB] payout_holds ready');
+} catch(e) { console.error('payout_holds:', e.message); }
+
+export const payoutHoldsRepo = {
+  create: (seller_id, deal_id, amount, release_at) =>
+    db.prepare('INSERT INTO payout_holds (seller_id, deal_id, amount, release_at) VALUES (?, ?, ?, ?)').run(seller_id, deal_id, amount, release_at).lastInsertRowid,
+  due: () => db.prepare("SELECT * FROM payout_holds WHERE released = 0 AND release_at <= datetime('now')").all(),
+  release: (id) => db.prepare('UPDATE payout_holds SET released = 1 WHERE id = ?').run(id),
+  totalBySeller: (seller_id) => db.prepare('SELECT COALESCE(SUM(amount),0) AS total, MIN(release_at) AS until FROM payout_holds WHERE seller_id = ? AND released = 0').get(seller_id),
+  listBySeller: (seller_id) => db.prepare('SELECT * FROM payout_holds WHERE seller_id = ? AND released = 0 ORDER BY release_at ASC').all(seller_id)
+};

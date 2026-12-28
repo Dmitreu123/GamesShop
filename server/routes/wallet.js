@@ -1,5 +1,5 @@
 import { Router } from 'express';
-import { usersRepo, txRepo } from '../db.js';
+import { usersRepo, txRepo, payoutHoldsRepo } from '../db.js';
 import db from '../db.js';
 import { authRequired } from '../auth.js';
 

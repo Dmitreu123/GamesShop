@@ -7,6 +7,7 @@ import http from 'http';
 import './db.js';
 import { initDb } from './db-pg.js';
 import { startEscrowWorker, startAutoBoostWorker } from './escrow.js';
+import { startPayoutHoldWorker } from './escrow.js';
 
 import adminRouter from './routes/admin.js';
 import usersRouter    from './routes/users.js';
@@ -58,6 +59,7 @@ app.get('*', (req, res, next) => {
 });
 
 startEscrowWorker();
+startPayoutHoldWorker();
 startAutoBoostWorker();
 
 const httpServer = http.createServer(app);

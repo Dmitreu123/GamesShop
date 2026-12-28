@@ -45,13 +45,21 @@ async function api(url, options = {}) {
 async function loadBalance() {
     try {
         const data = await api('/api/wallet/balance');
-        if (!data) return;
-        const balEl = document.getElementById('balanceValue');
-        const availEl = document.getElementById('availableValue');
-        if (balEl) balEl.textContent = formatPrice(data.balance);
-        if (availEl) availEl.textContent = formatPrice(data.balance);
-    } catch (err) {
-        console.error('loadBalance:', err);
+    const balEl = document.getElementById('balanceValue');
+    const availEl = document.getElementById('availableValue');
+    if (balEl) balEl.textContent = formatPrice(data.balance);
+    if (availEl) availEl.textContent = formatPrice(data.balance);
+    const holdTotal = Number(data.frozen || 0) + Number(data.payout_hold || 0);
+    let frozenEl = document.getElementById('frozenValue');
+    if (!frozenEl && balEl && balEl.parentElement) {
+      frozenEl = document.createElement('div');
+      frozenEl.id = 'frozenValue';
+      frozenEl.style.cssText = 'color:#fbbf24;font-size:12px;margin-top:4px;';
+      balEl.parentElement.appendChild(frozenEl);
+    }
+    if (frozenEl) frozenEl.textContent = holdTotal > 0 ? ('В заморозке: ' + formatPrice(holdTotal)) : '';
+  } catch (err) {
+    console.error('loadBalance:', err);
     }
 }
 
