@@ -161,6 +161,7 @@ router.post('/:id/cancel', authRequired, (req, res) => {
   usersRepo.unfreeze(deal.buyer_id, deal.amount);
   usersRepo.updateBalance(deal.buyer_id, deal.amount);
   dealsRepo.updateStatus(deal.id, 'cancelled');
+  db.prepare("UPDATE products SET status = 'active' WHERE id = ? AND status IN ('removed','sold')").run(deal.product_id);
 
   txRepo.create({
     user_id: deal.buyer_id,

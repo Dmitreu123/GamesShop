@@ -204,7 +204,8 @@ async function loadTabContent() {
     }
 
     let data = [];
-    const res = await fetch(url);
+    const _tk = (typeof getToken === 'function' ? getToken() : localStorage.getItem('games_shop_token'));
+    const res = await fetch(url, _tk ? { headers: { Authorization: `Bearer ${_tk}` } } : undefined);
     if (res.ok) data = await res.json();
 
     // Товары -> Завершённые: если товаров со статусом sold нет, показываем завершённые продажи

@@ -139,7 +139,7 @@ router.get('/:username/profile', authOptional, (req, res) => {
   }
 
   const counts = {
-    products_active: db.prepare("SELECT COUNT(*) AS c FROM products WHERE seller_id = ? AND status = 'active'").get(user.id).c,
+    products_active: db.prepare("SELECT COUNT(*) AS c FROM products WHERE seller_id = ? AND status IN ('active','pending','rejected')").get(user.id).c,
     products_sold:   db.prepare("SELECT COUNT(*) AS c FROM deals WHERE seller_id = ? AND status = 'completed'").get(user.id).c,
     purchases_active: db.prepare("SELECT COUNT(*) AS c FROM deals WHERE buyer_id = ? AND status = 'pending'").get(user.id).c,
     purchases_done:   db.prepare("SELECT COUNT(*) AS c FROM deals WHERE buyer_id = ? AND status = 'completed'").get(user.id).c,
@@ -152,19 +152,30 @@ router.get('/:username/profile', authOptional, (req, res) => {
 
 /* ---------- GET /api/users/:username/products?status=active|sold ---------- */
 
-router.get('/:username/products', (req, res) => {
+router.get('/:username/products', authOptional, (req, res) => {
   const user = usersRepo.findByUsername(req.params.username);
   if (!user) return res.status(404).json({ error: 'Пользователь не найден' });
 
+  const isOwner = !!(req.user && req.user.id === user.id);
   const status = req.query.status || 'active';
   let rows;
+
   if (status === 'active') {
-    rows = db.prepare(`
-      SELECT p.*, (SELECT url FROM product_images WHERE product_id = p.id ORDER BY id ASC LIMIT 1) AS image
-      FROM products p
-      WHERE p.seller_id = ? 
-      ORDER BY p.created_at DESC
-    `).all(user.id);
+    if (isOwner) {
+      rows = db.prepare(`
+        SELECT p.*, (SELECT url FROM product_images WHERE product_id = p.id ORDER BY id ASC LIMIT 1) AS image
+        FROM products p
+        WHERE p.seller_id = ? AND p.status IN ('active', 'pending', 'rejected')
+        ORDER BY p.created_at DESC
+      `).all(user.id);
+    } else {
+      rows = db.prepare(`
+        SELECT p.*, (SELECT url FROM product_images WHERE product_id = p.id ORDER BY id ASC LIMIT 1) AS image
+        FROM products p
+        WHERE p.seller_id = ? AND p.status = 'active'
+        ORDER BY p.created_at DESC
+      `).all(user.id);
+    }
   } else {
     rows = db.prepare(`
       SELECT p.*, (SELECT url FROM product_images WHERE product_id = p.id ORDER BY id ASC LIMIT 1) AS image
