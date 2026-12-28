@@ -137,8 +137,12 @@ function renderProfile() {
                 <a href="/dashboard.html" class="gs-stat-pill" style="text-decoration: none; border-color: rgba(0, 229, 255, 0.3); background: rgba(0, 229, 255, 0.05);">
                     <i class="fas fa-wallet" style="color: #00e5ff;"></i>
                     <b style="color: #00e5ff; margin-left: 6px;">${formatPrice(profileUser.balance || 0)}</b>
-      ${isOwner && profileUser.payout_hold > 0 ? `<div style="color:#fbbf24;font-size:11px;margin-top:4px;">В заморозке: ${formatPrice(profileUser.payout_hold)}</div>` : ''}
                 </a>
+      ${isOwner && profileUser.payout_hold > 0 ? `<a href="/dashboard.html" class="gs-stat-pill pill-frozen" style="text-decoration:none; border-color:rgba(251,191,36,0.35); background:rgba(251,191,36,0.06);">
+        <i class="fas fa-hourglass-half" style="color:#fbbf24;"></i>
+        <b style="color:#fbbf24; margin-left:6px;">${formatPrice(profileUser.payout_hold)}</b>
+      </a>` : ''}
+      
                 ` : ''}
             </div>
 
