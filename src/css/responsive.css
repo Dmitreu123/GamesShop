@@ -1275,3 +1275,7 @@ main, main.container, #profileMain { padding-bottom: 12px !important; min-height
 }
 .product-status-banner.pending { background: rgba(251,191,36,.1); border: 1px solid rgba(251,191,36,.4); color: #fbbf24; }
 .product-status-banner.rejected { background: rgba(255,77,109,.1); border: 1px solid rgba(255,77,109,.4); color: #ff4d6d; }
+
+/* === PRODUCT PAGE PRICE COLOR === */
+.product-page-price { color: #ffffff !important; }
+.product-page-price.has-discount { color: #ff4d6d !important; }

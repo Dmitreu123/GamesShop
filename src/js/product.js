@@ -51,6 +51,7 @@ async function loadProduct() {
         if (!res.ok) throw new Error('Товар не найден');
 product = await res.json();
 renderProduct();
+    hideBuyForStaff();
 
 // Счётчик просмотров (только для чужих товаров)
 const me = getUser();
@@ -552,3 +553,12 @@ setTimeout(() => {
         });
     }
 }, 500);
+
+function hideBuyForStaff() {
+  const me = typeof getUser === 'function' ? getUser() : null;
+  const role = (me && me.role) || localStorage.getItem('games_shop_role');
+  if (role === 'admin' || role === 'moderator') {
+    const b = document.getElementById('buyBtn');
+    if (b) b.style.display = 'none';
+  }
+}

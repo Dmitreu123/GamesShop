@@ -280,9 +280,11 @@ function renderProducts(list) {
         const hasDiscount = oldPrice > price;
         const discountPercent = hasDiscount ? Math.round((1 - price / oldPrice) * 100) : 0;
         const gameName = p.game ? String(p.game).toUpperCase() : '';
+        const titleLower = String(p.title || '').toLowerCase();
         const categoryName = p.category === 'accounts' ? 'Аккаунт' :
-          (p.category === 'uc' ? 'Валюта' :
-          (p.category === 'boosts' ? 'Буст' : 'Услуга'));
+          (p.category === 'uc' || p.category === 'items' || titleLower.includes(' uc') || titleLower.includes('uc ')) ? 'UC' :
+          (titleLower.includes('metro') || titleLower.includes('метро')) ? 'Metro' :
+          p.category === 'boosts' ? 'Буст' : 'Услуга';
         const bgStyle = imgSrc
           ? `background-image:url('${escapeHTML(imgSrc)}') !important; background-size:cover !important; background-position:center !important;`
           : '';
