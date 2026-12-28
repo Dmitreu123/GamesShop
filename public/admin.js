@@ -259,22 +259,19 @@ async function loadAdminProducts() {
       return;
     }
     tbody.innerHTML = products.map(p => {
-      const statusText = p.status === 'pending' ? 'На проверке' : p.status === 'rejected' ? 'Отклонён' : p.status === 'active' ? 'Активен' : p.status;
-      const openLink = `<a href="/product.html?id=${p.id}" target="_blank" class="btn" style="background:#2196f3;color:#fff;text-decoration:none;padding:6px 10px;border-radius:5px;font-size:12px;font-weight:bold;margin-right:4px;">Открыть</a>`;
-      let actions = openLink;
-      if (p.status === 'pending') {
-        actions += `<button class="btn" style="background:#4caf50;color:#fff" onclick="approveProduct(${p.id})">Одобрить</button> <button class="btn" style="background:#f44336;color:#fff" onclick="rejectProduct(${p.id})">Отклонить</button>`;
-      } else if (p.status === 'active') {
-        actions += `<button class="btn" style="background:#f44336;color:#fff" onclick="removeProduct(${p.id})">Удалить</button>`;
-      } else if (p.status === 'rejected') {
-        actions += `<span style="color:#f44336;font-size:12px;">${escapeHTML(p.reject_reason || '')}</span>`;
-      } else if (p.status === 'removed') {
-        actions += `<span style="color:#f44336;font-size:12px;">Снят: ${escapeHTML(p.reject_reason || '')}</span>`;
-      }
-      return `<tr><td>${p.id}</td><td>${escapeHTML(p.title || '')}</td><td>${escapeHTML(p.seller_name || '')}</td><td>${p.price || 0} ₽</td><td>${statusText}</td><td>${actions}</td></tr>`;
+      const statusText = p.status === 'pending' ? 'На проверке' : p.status === 'rejected' ? 'Отклонён' : p.status === 'active' ? 'Активен' : p.status === 'removed' ? 'Снят' : p.status;
+      return `<tr onclick="openAdminProduct(${p.id})" style="cursor:pointer;">
+        <td>${p.id}</td>
+        <td>${escapeHTML(p.title || '')}</td>
+        <td>${escapeHTML(p.seller_name || '')}</td>
+        <td>${p.price || 0} ₽</td>
+        <td>${statusText}</td>
+        <td style="color:#00e5ff;font-weight:bold;white-space:nowrap;">Открыть →</td>
+      </tr>`;
     }).join('');
   } catch (e) { console.error(e); }
 }
+
 window.setAdminProductFilter = (st) => {
   adminProductFilter = st;
   document.querySelectorAll('#productFilters .support-filter-pill').forEach(b => b.classList.toggle('active', b.dataset.status === st));
@@ -286,15 +283,85 @@ window.approveProduct = async (id) => {
   loadAdminProducts();
 };
 window.rejectProduct = async (id) => {
-  const reason = prompt('Причина отклонения:');
-  if (!reason || !reason.trim()) return;
+  const reason = await window.adminPrompt('Причина отклонения', 'Опишите причину отклонения товара...', 'Отклонить');
+  if (!reason) return;
   await fetch(`/api/admin/products/${id}/reject`, { method: 'POST', headers, body: JSON.stringify({ reason }) });
   loadAdminProducts();
+  closeAdminProductModal();
 };
 
 window.removeProduct = async (id) => {
-  const reason = prompt('Причина удаления товара:');
-  if (!reason || !reason.trim()) return;
+  const reason = await window.adminPrompt('Причина удаления', 'Опишите причину удаления товара...', 'Удалить');
+  if (!reason) return;
   await fetch(`/api/admin/products/${id}/remove`, { method: 'POST', headers, body: JSON.stringify({ reason }) });
   loadAdminProducts();
+  closeAdminProductModal();
+};
+
+window.adminPrompt = function(title, placeholder, okText = 'OK') {
+  return new Promise((resolve) => {
+    const overlay = document.createElement('div');
+    overlay.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,.8);z-index:10002;display:flex;align-items:center;justify-content:center;padding:16px;box-sizing:border-box;';
+    overlay.innerHTML = `<div style="background:#12181c;border:1px solid #263238;border-radius:18px;padding:18px;width:100%;max-width:380px;color:#fff;">
+      <h3 style="margin:0 0 10px;font-size:18px;">${title}</h3>
+      <textarea id="apmPromptInput" placeholder="${placeholder}" style="width:100%;box-sizing:border-box;min-height:80px;background:#0d1317;border:1px solid #263238;border-radius:12px;padding:10px;color:#fff;font-size:14px;outline:none;"></textarea>
+      <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:12px;">
+        <button type="button" id="apmPromptCancel" style="padding:10px 14px;border-radius:10px;border:1px solid #263238;background:#1b2329;color:#cbd5e1;cursor:pointer;">Отмена</button>
+        <button type="button" id="apmPromptOk" style="padding:10px 14px;border-radius:10px;border:none;background:linear-gradient(135deg,#00e5ff,#7b2ff7);color:#061014;font-weight:800;cursor:pointer;">${okText}</button>
+      </div>
+    </div>`;
+    document.body.appendChild(overlay);
+    const input = overlay.querySelector('#apmPromptInput');
+    input.focus();
+    overlay.querySelector('#apmPromptCancel').onclick = () => { overlay.remove(); resolve(null); };
+    overlay.querySelector('#apmPromptOk').onclick = () => { const v = input.value.trim(); overlay.remove(); resolve(v || null); };
+    overlay.onclick = (e) => { if (e.target === overlay) { overlay.remove(); resolve(null); } };
+  });
+};
+
+window.openAdminProduct = async function(id) {
+  const modal = document.getElementById('adminProductModal');
+  const body = document.getElementById('apmBody');
+  const actions = document.getElementById('apmActions');
+  const title = document.getElementById('apmTitle');
+  modal.style.display = 'flex';
+  body.innerHTML = '<div style="text-align:center;padding:20px;color:#8b98a5;">Загрузка...</div>';
+  actions.innerHTML = '';
+  try {
+    const token = localStorage.getItem('games_shop_token');
+    const res = await fetch('/api/products/' + id, { headers: token ? { Authorization: 'Bearer ' + token } : {} });
+    if (!res.ok) throw new Error('Не удалось загрузить товар');
+    const p = await res.json();
+    title.textContent = 'Товар #' + p.id;
+    const imgs = (p.images || []).map(img => `<img src="${escapeHTML(img.url)}" style="width:100%;max-height:200px;object-fit:contain;border-radius:10px;border:1px solid #263238;margin-bottom:8px;">`).join('');
+    const statusLabel = p.status === 'pending' ? 'На проверке' : p.status === 'rejected' ? 'Отклонён' : p.status === 'active' ? 'Активен' : p.status === 'removed' ? 'Снят' : p.status;
+    body.innerHTML = `
+      ${imgs}
+      <div style="font-size:16px;font-weight:800;margin-bottom:6px;">${escapeHTML(p.title || '')}</div>
+      <div style="color:#00e5ff;font-weight:800;margin-bottom:8px;">${p.price || 0} ₽</div>
+      <div style="color:#8b98a5;font-size:13px;line-height:1.5;">
+        Продавец: <b style="color:#fff;">${escapeHTML(p.seller?.username || '')}</b><br>
+        Статус: <b style="color:#fff;">${statusLabel}</b><br>
+        ${p.created_at ? 'Создан: ' + new Date(p.created_at).toLocaleString('ru-RU') + '<br>' : ''}
+        ${p.reject_reason ? 'Причина: <b style="color:#ff4d6d;">' + escapeHTML(p.reject_reason) + '</b><br>' : ''}
+      </div>
+      <div style="margin-top:10px;color:#cbd5e1;font-size:13px;line-height:1.4;white-space:pre-wrap;">${escapeHTML(p.description || '')}</div>
+    `;
+    let btns = '';
+    if (p.status === 'pending') {
+      btns += `<button onclick="approveProduct(${p.id})" style="padding:10px 14px;border-radius:10px;border:none;background:#4caf50;color:#fff;font-weight:700;cursor:pointer;">Одобрить</button>`;
+      btns += `<button onclick="rejectProduct(${p.id})" style="padding:10px 14px;border-radius:10px;border:none;background:#f44336;color:#fff;font-weight:700;cursor:pointer;">Отклонить</button>`;
+    } else if (p.status === 'active') {
+      btns += `<button onclick="removeProduct(${p.id})" style="padding:10px 14px;border-radius:10px;border:none;background:#f44336;color:#fff;font-weight:700;cursor:pointer;">Удалить</button>`;
+    }
+    btns += `<button onclick="closeAdminProductModal()" style="padding:10px 14px;border-radius:10px;border:1px solid #263238;background:#1b2329;color:#cbd5e1;cursor:pointer;">Закрыть</button>`;
+    actions.innerHTML = btns;
+  } catch (e) {
+    body.innerHTML = '<div style="color:#ff4d6d;">' + escapeHTML(e.message) + '</div>';
+    actions.innerHTML = '<button onclick="closeAdminProductModal()" style="padding:10px 14px;border-radius:10px;border:1px solid #263238;background:#1b2329;color:#cbd5e1;cursor:pointer;">Закрыть</button>';
+  }
+};
+window.closeAdminProductModal = function() {
+  const m = document.getElementById('adminProductModal');
+  if (m) m.style.display = 'none';
 };

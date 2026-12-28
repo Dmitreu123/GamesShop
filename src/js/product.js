@@ -47,7 +47,7 @@ async function loadProduct() {
 
     try {
         const tk = typeof getToken === 'function' ? getToken() : localStorage.getItem('games_shop_token');
-    const res = await fetch(`/api/products/${id}`, tk ? { headers: { Authorization: `Bearer ${tk}` } } : undefined);
+    const res = await fetch(`/api/products/${id}`, tk ? { headers: { Authorization: 'Bearer ' + tk } } : undefined);
         if (!res.ok) throw new Error('Товар не найден');
 product = await res.json();
 renderProduct();
