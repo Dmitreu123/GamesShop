@@ -260,11 +260,17 @@ async function loadAdminProducts() {
     }
     tbody.innerHTML = products.map(p => {
       const statusText = p.status === 'pending' ? 'На проверке' : p.status === 'rejected' ? 'Отклонён' : p.status === 'active' ? 'Активен' : p.status;
-      const actions = p.status === 'pending'
-        ? `<button class="btn" style="background:#4caf50;color:#fff" onclick="approveProduct(${p.id})">Одобрить</button> <button class="btn" style="background:#f44336;color:#fff" onclick="rejectProduct(${p.id})">Отклонить</button>`
-        : p.status === 'rejected'
-          ? `<span style="color:#f44336;font-size:12px;">${escapeHTML(p.reject_reason || '')}</span>`
-          : '<span style="color:#4caf50;">Активен</span>';
+      const openLink = `<a href="/product.html?id=${p.id}" target="_blank" class="btn" style="background:#2196f3;color:#fff;text-decoration:none;padding:6px 10px;border-radius:5px;font-size:12px;font-weight:bold;margin-right:4px;">Открыть</a>`;
+      let actions = openLink;
+      if (p.status === 'pending') {
+        actions += `<button class="btn" style="background:#4caf50;color:#fff" onclick="approveProduct(${p.id})">Одобрить</button> <button class="btn" style="background:#f44336;color:#fff" onclick="rejectProduct(${p.id})">Отклонить</button>`;
+      } else if (p.status === 'active') {
+        actions += `<button class="btn" style="background:#f44336;color:#fff" onclick="removeProduct(${p.id})">Удалить</button>`;
+      } else if (p.status === 'rejected') {
+        actions += `<span style="color:#f44336;font-size:12px;">${escapeHTML(p.reject_reason || '')}</span>`;
+      } else if (p.status === 'removed') {
+        actions += `<span style="color:#f44336;font-size:12px;">Снят: ${escapeHTML(p.reject_reason || '')}</span>`;
+      }
       return `<tr><td>${p.id}</td><td>${escapeHTML(p.title || '')}</td><td>${escapeHTML(p.seller_name || '')}</td><td>${p.price || 0} ₽</td><td>${statusText}</td><td>${actions}</td></tr>`;
     }).join('');
   } catch (e) { console.error(e); }
@@ -283,5 +289,12 @@ window.rejectProduct = async (id) => {
   const reason = prompt('Причина отклонения:');
   if (!reason || !reason.trim()) return;
   await fetch(`/api/admin/products/${id}/reject`, { method: 'POST', headers, body: JSON.stringify({ reason }) });
+  loadAdminProducts();
+};
+
+window.removeProduct = async (id) => {
+  const reason = prompt('Причина удаления товара:');
+  if (!reason || !reason.trim()) return;
+  await fetch(`/api/admin/products/${id}/remove`, { method: 'POST', headers, body: JSON.stringify({ reason }) });
   loadAdminProducts();
 };

@@ -46,7 +46,8 @@ async function loadProduct() {
     }
 
     try {
-        const res = await fetch(`/api/products/${id}`);
+        const tk = typeof getToken === 'function' ? getToken() : localStorage.getItem('games_shop_token');
+    const res = await fetch(`/api/products/${id}`, tk ? { headers: { Authorization: `Bearer ${tk}` } } : undefined);
         if (!res.ok) throw new Error('Товар не найден');
 product = await res.json();
 renderProduct();
@@ -81,8 +82,18 @@ function renderProduct() {
 isOwner = me && me.id === product.seller_id;
 
     const main = document.getElementById('productMain');
+  const statusBanner = (product && product.status && product.status !== 'active')
+    ? (product.status === 'pending'
+        ? '<div class="product-status-banner pending"><i class="fas fa-hourglass-half"></i> Товар на проверке у модератора</div>'
+        : product.status === 'rejected'
+          ? `<div class="product-status-banner rejected"><i class="fas fa-times-circle"></i> Товар отклонён${product.reject_reason ? ': ' + escapeHTML(product.reject_reason) : ''}</div>`
+          : product.status === 'removed'
+            ? `<div class="product-status-banner rejected"><i class="fas fa-trash"></i> Товар снят с продажи${product.reject_reason ? ': ' + escapeHTML(product.reject_reason) : ''}</div>`
+            : '')
+    : '';
     const transferInfo = getTransferDisplay(product);
     main.innerHTML = `
+      ${statusBanner}
         <div class="container product-page">
             <!-- Галерея -->
             <div class="product-gallery-block">

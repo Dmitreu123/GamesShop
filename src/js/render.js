@@ -38,9 +38,11 @@ export function createProductCard(product) {
 
     // Создаем бейджи игры и категории
     const gameName = product.game ? product.game.toUpperCase() : 'GAME';
-    const categoryName = product.category === 'accounts' ? 'Аккаунт' : 
-                        (product.category === 'uc' ? 'Валюта' : 
-                        (product.category === 'boosts' ? 'Буст' : 'Услуга'));
+    const categoryName = product.category === 'accounts' ? 'Аккаунт' :
+    product.category === 'uc' || product.category === 'items' ? 'Валюта' :
+    product.category === 'boosts' ? 'Буст' :
+    product.category === 'metro' ? 'Metro' :
+    product.category === 'services' ? 'Услуга' : 'Услуга';
 
     card.innerHTML = `
         <div class="product-badges-top">

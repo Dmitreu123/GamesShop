@@ -223,4 +223,15 @@ router.post('/products/:id/reject', authRequired, adminOrModeratorRequired, (req
   res.json({ ok: true });
 });
 
+
+router.post('/products/:id/remove', authRequired, adminOrModeratorRequired, (req, res) => {
+  const id = Number(req.params.id);
+  const reason = String(req.body.reason || '').trim();
+  if (!reason) return res.status(400).json({ error: 'Укажите причину удаления' });
+  const p = db.prepare('SELECT * FROM products WHERE id = ?').get(id);
+  if (!p) return res.status(404).json({ error: 'Товар не найден' });
+  db.prepare("UPDATE products SET status = 'removed', reject_reason = ? WHERE id = ?").run(reason, id);
+  res.json({ ok: true });
+});
+
 export default router;
