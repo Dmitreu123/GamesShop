@@ -37,10 +37,7 @@ async function loadProfile() {
         });
 
         if (!res.ok) throw new Error('Профиль не найден');
-        let data = await res.json();
-      if (currentTab === 'products' && !isOwner) {
-        data = (Array.isArray(data) ? data : []).filter(p => p.status === 'active');
-      }
+        const data = await res.json();
         
         profileUser = data.user;
         counts = data.counts;
@@ -276,7 +273,7 @@ function renderProducts(list) {
   const container = document.getElementById('profileContent');
   container.innerHTML = `
     <div class="profile-products-grid">
-      ${list.map(p => {
+      ${list.filter(p => p && typeof p === 'object').map(p => {
         const imgSrc = p.image || (p.images && p.images[0] && (p.images[0].url || p.images[0])) || '';
         const price = Number(p.price) || 0;
         const oldPrice = Number(p.old_price) || 0;
@@ -293,7 +290,7 @@ function renderProducts(list) {
   const statusBadge = p.status === 'pending' ? '<span class="profile-badge status-pending">На проверке</span>' :
     p.status === 'rejected' ? `<span class="profile-badge status-rejected">Отклонён${p.reject_reason ? ': ' + escapeHTML(p.reject_reason) : ''}</span>` : '';
 return `
-        <a href="/product.html?id=${p.product_id || p.id}" class="profile-product-card">
+        <a href="/product.html?id=${p.product_id || p.id || 0}" class="profile-product-card">
           <div class="profile-product-image" style="${bgStyle}">
             ${!imgSrc ? `<div class="profile-product-icon"><i class="${p.icon || 'fas fa-box'}"></i></div>` : ''}
             ${p.is_premium ? '<div class="profile-product-premium">🚀</div>' : ''}
@@ -504,7 +501,10 @@ document.addEventListener('DOMContentLoaded', () => {
         headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + token },
         body: JSON.stringify({ oldPassword, newPassword })
       });
-      const data = await res.json();
+      let data = await res.json();
+    if (currentTab === 'products' && !isOwner) {
+      data = (Array.isArray(data) ? data : []).filter(p => p && p.status === 'active');
+    }
       if (!res.ok) throw new Error(data.error || 'Ошибка отправки кода');
       showToast(data.message || 'Код отправлен на почту', 'success');
       step1.style.display = 'none';
