@@ -234,4 +234,13 @@ router.post('/products/:id/remove', authRequired, adminOrModeratorRequired, (req
   res.json({ ok: true });
 });
 
+
+router.get('/products/:id/detail', authRequired, adminOrModeratorRequired, (req, res) => {
+  const p = db.prepare('SELECT * FROM products WHERE id = ?').get(Number(req.params.id));
+  if (!p) return res.status(404).json({ error: 'Товар не найден' });
+  const imgs = db.prepare('SELECT url FROM product_images WHERE product_id = ? ORDER BY id ASC').all(p.id);
+  const seller = db.prepare('SELECT username, email FROM users WHERE id = ?').get(p.seller_id);
+  res.json({ ...p, images: imgs.map(i => ({ url: i.url })), seller: seller || {} });
+});
+
 export default router;

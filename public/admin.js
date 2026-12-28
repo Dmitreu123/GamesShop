@@ -327,19 +327,27 @@ window.openAdminProduct = async function(id) {
   modal.style.display = 'flex';
   body.innerHTML = '<div style="text-align:center;padding:20px;color:#8b98a5;">Загрузка...</div>';
   actions.innerHTML = '';
+  title.textContent = 'Товар #' + id;
   try {
     const token = localStorage.getItem('games_shop_token');
-    const res = await fetch('/api/products/' + id, { headers: token ? { Authorization: 'Bearer ' + token } : {} });
+    const res = await fetch('/api/admin/products/' + id + '/detail', { headers: token ? { Authorization: 'Bearer ' + token } : {} });
     if (!res.ok) throw new Error('Не удалось загрузить товар');
     const p = await res.json();
-    title.textContent = 'Товар #' + p.id;
     const imgs = (p.images || []).map(img => `<img src="${escapeHTML(img.url)}" style="width:100%;max-height:200px;object-fit:contain;border-radius:10px;border:1px solid #263238;margin-bottom:8px;">`).join('');
     const statusLabel = p.status === 'pending' ? 'На проверке' : p.status === 'rejected' ? 'Отклонён' : p.status === 'active' ? 'Активен' : p.status === 'removed' ? 'Снят' : p.status;
+    let gameName = p.game || '';
+    try {
+      const gRes = await fetch('/api/games');
+      const games = await gRes.json();
+      const found = (Array.isArray(games) ? games : []).find(g => g.id === p.game);
+      if (found) gameName = found.name;
+    } catch (e) {}
     body.innerHTML = `
       ${imgs}
       <div style="font-size:16px;font-weight:800;margin-bottom:6px;">${escapeHTML(p.title || '')}</div>
       <div style="color:#00e5ff;font-weight:800;margin-bottom:8px;">${p.price || 0} ₽</div>
       <div style="color:#8b98a5;font-size:13px;line-height:1.5;">
+        Игра: <b style="color:#fff;">${escapeHTML(gameName)}</b><br>
         Продавец: <b style="color:#fff;">${escapeHTML(p.seller?.username || '')}</b><br>
         Статус: <b style="color:#fff;">${statusLabel}</b><br>
         ${p.created_at ? 'Создан: ' + new Date(p.created_at).toLocaleString('ru-RU') + '<br>' : ''}
@@ -348,6 +356,7 @@ window.openAdminProduct = async function(id) {
       <div style="margin-top:10px;color:#cbd5e1;font-size:13px;line-height:1.4;white-space:pre-wrap;">${escapeHTML(p.description || '')}</div>
     `;
     let btns = '';
+    btns += `<a href="/product.html?id=${p.id}" target="_blank" style="padding:10px 14px;border-radius:10px;border:none;background:#2196f3;color:#fff;font-weight:700;cursor:pointer;text-decoration:none;">Открыть товар</a>`;
     if (p.status === 'pending') {
       btns += `<button onclick="approveProduct(${p.id})" style="padding:10px 14px;border-radius:10px;border:none;background:#4caf50;color:#fff;font-weight:700;cursor:pointer;">Одобрить</button>`;
       btns += `<button onclick="rejectProduct(${p.id})" style="padding:10px 14px;border-radius:10px;border:none;background:#f44336;color:#fff;font-weight:700;cursor:pointer;">Отклонить</button>`;
