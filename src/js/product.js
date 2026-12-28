@@ -10,6 +10,7 @@ import { deals } from './deals.js';
 
 let product = null;
 let isOwner = false;
+let isStaff = false;
 
 function getTransferDisplay(product) {
     const raw = String(product.transfer_type || '').toLowerCase();
@@ -81,6 +82,8 @@ function renderError(msg) {
 function renderProduct() {
     const me = getUser();
 isOwner = me && me.id === product.seller_id;
+  const _role = (me && me.role) || localStorage.getItem('games_shop_role') || '';
+  isStaff = _role === 'admin' || _role === 'moderator' || (me && me.email === 'admin@games.shop');
 
     const main = document.getElementById('productMain');
   const statusBanner = (product && product.status && product.status !== 'active')

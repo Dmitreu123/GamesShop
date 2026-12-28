@@ -60,18 +60,7 @@ async function loadUsers() {
         <td>${u.email}</td>
         <td>${u.balance} ₽</td>
         <td>${u.is_banned ? '🔴 Забанен' : (u.role === 'moderator' ? '🟠 Модератор' : '🟢 Активен')}</td>
-        <td>
-          ${u.role === 'admin' ? '👑' : 
-            u.is_banned 
-              ? `<button class="btn btn-unban" onclick="unban(${u.id})">Разбанить</button>`
-              : `<button class="btn btn-ban" onclick="ban(${u.id})">Забанить</button>`
-          }
-          ${u.role !== 'admin' ? `
-            <button class="btn btn-mod" style="margin-left:5px;" onclick="toggleModerator(${u.id}, '${u.role}')">
-              ${u.role === 'moderator' ? 'Снять мод.' : 'Модератор'}
-            </button>
-          ` : ''}
-        </td>
+        <td style="color:#00e5ff;font-weight:bold;white-space:nowrap;">Открыть →</td>
       </tr>
     `).join('');
   } catch (e) { console.error(e); }
@@ -391,7 +380,6 @@ window.openAdminUser = async function(id) {
     title.textContent = u.username || ('Пользователь #' + id);
     const roleLabel = u.role === 'admin' ? 'Админ' : u.role === 'moderator' ? 'Модератор' : 'Пользователь';
     body.innerHTML = `
-      <div style="font-size:16px;font-weight:800;margin-bottom:6px;">${escapeHTML(u.username || '')}</div>
       <div style="color:#8b98a5;font-size:13px;line-height:1.6;">
         Email: <b style="color:#fff;">${escapeHTML(u.email || '')}</b><br>
         Роль: <b style="color:#fff;">${roleLabel}</b><br>
@@ -410,10 +398,13 @@ window.openAdminUser = async function(id) {
     } else {
       btns += `<button onclick="adminBan(${u.id});closeAdminUserModal();" style="padding:10px 14px;border-radius:10px;border:none;background:#f44336;color:#fff;font-weight:700;cursor:pointer;">Забанить</button>`;
     }
-    if (u.role === 'moderator') {
-      btns += `<button onclick="adminToggleMod(${u.id},'moderator');closeAdminUserModal();" style="padding:10px 14px;border-radius:10px;border:none;background:#f59e0b;color:#000;font-weight:700;cursor:pointer;">Снять мод.</button>`;
-    } else if (u.role !== 'admin') {
-      btns += `<button onclick="adminToggleMod(${u.id},'user');closeAdminUserModal();" style="padding:10px 14px;border-radius:10px;border:none;background:#f59e0b;color:#000;font-weight:700;cursor:pointer;">Сделать модером</button>`;
+    const _myRole = localStorage.getItem('games_shop_role') || '';
+    if (_myRole === 'admin') {
+      if (u.role === 'moderator') {
+        btns += `<button onclick="adminToggleMod(${u.id},'moderator');closeAdminUserModal();" style="padding:10px 14px;border-radius:10px;border:none;background:#f59e0b;color:#000;font-weight:700;cursor:pointer;">Снять мод.</button>`;
+      } else if (u.role !== 'admin') {
+        btns += `<button onclick="adminToggleMod(${u.id},'user');closeAdminUserModal();" style="padding:10px 14px;border-radius:10px;border:none;background:#f59e0b;color:#000;font-weight:700;cursor:pointer;">Сделать модером</button>`;
+      }
     }
     btns += `<button onclick="closeAdminUserModal()" style="padding:10px 14px;border-radius:10px;border:1px solid #263238;background:#1b2329;color:#cbd5e1;cursor:pointer;">Закрыть</button>`;
     actions.innerHTML = btns;
