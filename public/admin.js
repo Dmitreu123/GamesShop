@@ -374,3 +374,72 @@ window.closeAdminProductModal = function() {
   const m = document.getElementById('adminProductModal');
   if (m) m.style.display = 'none';
 };
+
+window.openAdminUser = async function(id) {
+  const modal = document.getElementById('adminUserModal');
+  const body = document.getElementById('aumBody');
+  const actions = document.getElementById('aumActions');
+  const title = document.getElementById('aumTitle');
+  modal.style.display = 'flex';
+  body.innerHTML = '<div style="text-align:center;padding:20px;color:#8b98a5;">Загрузка...</div>';
+  actions.innerHTML = '';
+  title.textContent = 'Пользователь #' + id;
+  try {
+    const res = await fetch('/api/admin/users/' + id + '/detail', { headers });
+    if (!res.ok) throw new Error('Не удалось загрузить пользователя');
+    const u = await res.json();
+    title.textContent = u.username || ('Пользователь #' + id);
+    const roleLabel = u.role === 'admin' ? 'Админ' : u.role === 'moderator' ? 'Модератор' : 'Пользователь';
+    body.innerHTML = `
+      <div style="font-size:16px;font-weight:800;margin-bottom:6px;">${escapeHTML(u.username || '')}</div>
+      <div style="color:#8b98a5;font-size:13px;line-height:1.6;">
+        Email: <b style="color:#fff;">${escapeHTML(u.email || '')}</b><br>
+        Роль: <b style="color:#fff;">${roleLabel}</b><br>
+        Баланс: <b style="color:#10b981;">${Number(u.balance || 0).toFixed(2)} ₽</b><br>
+        Заморожено: <b style="color:#fbbf24;">${Number(u.frozen || 0).toFixed(2)} ₽</b><br>
+        Рейтинг: <b style="color:#fbbf24;">★ ${Number(u.rating || 0).toFixed(1)}</b> (${u.reviews_count || 0} отзывов)<br>
+        Сделок: <b style="color:#fff;">${u.deals_count || 0}</b><br>
+        Регистрация: <b style="color:#fff;">${u.created_at ? new Date(u.created_at).toLocaleDateString('ru-RU') : '—'}</b><br>
+        Статус: <b style="color:${u.is_banned ? '#ff4d6d' : '#4caf50'};">${u.is_banned ? 'Забанен' : 'Активен'}</b>
+        ${u.is_banned && u.ban_reason ? '<br>Причина: <b style="color:#ff4d6d;">' + escapeHTML(u.ban_reason) + '</b>' : ''}
+      </div>
+    `;
+    let btns = `<a href="/profile.html?u=${encodeURIComponent(u.username || '')}" target="_blank" style="padding:10px 14px;border-radius:10px;border:none;background:#2196f3;color:#fff;font-weight:700;cursor:pointer;text-decoration:none;">Открыть профиль</a>`;
+    if (u.is_banned) {
+      btns += `<button onclick="adminUnban(${u.id});closeAdminUserModal();" style="padding:10px 14px;border-radius:10px;border:none;background:#4caf50;color:#fff;font-weight:700;cursor:pointer;">Разбанить</button>`;
+    } else {
+      btns += `<button onclick="adminBan(${u.id});closeAdminUserModal();" style="padding:10px 14px;border-radius:10px;border:none;background:#f44336;color:#fff;font-weight:700;cursor:pointer;">Забанить</button>`;
+    }
+    if (u.role === 'moderator') {
+      btns += `<button onclick="adminToggleMod(${u.id},'moderator');closeAdminUserModal();" style="padding:10px 14px;border-radius:10px;border:none;background:#f59e0b;color:#000;font-weight:700;cursor:pointer;">Снять мод.</button>`;
+    } else if (u.role !== 'admin') {
+      btns += `<button onclick="adminToggleMod(${u.id},'user');closeAdminUserModal();" style="padding:10px 14px;border-radius:10px;border:none;background:#f59e0b;color:#000;font-weight:700;cursor:pointer;">Сделать модером</button>`;
+    }
+    btns += `<button onclick="closeAdminUserModal()" style="padding:10px 14px;border-radius:10px;border:1px solid #263238;background:#1b2329;color:#cbd5e1;cursor:pointer;">Закрыть</button>`;
+    actions.innerHTML = btns;
+  } catch (e) {
+    body.innerHTML = '<div style="color:#ff4d6d;">' + escapeHTML(e.message) + '</div>';
+    actions.innerHTML = '<button onclick="closeAdminUserModal()" style="padding:10px 14px;border-radius:10px;border:1px solid #263238;background:#1b2329;color:#cbd5e1;cursor:pointer;">Закрыть</button>';
+  }
+};
+window.closeAdminUserModal = function() {
+  const m = document.getElementById('adminUserModal');
+  if (m) m.style.display = 'none';
+};
+window.adminBan = async function(id) {
+  const reason = await window.adminPrompt('Причина бана', 'Укажите причину...', 'Забанить');
+  if (!reason) return;
+  await fetch('/api/admin/users/' + id + '/ban', { method: 'POST', headers, body: JSON.stringify({ reason }) });
+  loadUsers();
+};
+window.adminUnban = async function(id) {
+  if (!(await window.adminConfirm('Разбанить пользователя?'))) return;
+  await fetch('/api/admin/users/' + id + '/unban', { method: 'POST', headers });
+  loadUsers();
+};
+window.adminToggleMod = async function(id, currentRole) {
+  const newRole = currentRole === 'moderator' ? 'user' : 'moderator';
+  if (!(await window.adminConfirm('Сменить роль на ' + newRole + '?'))) return;
+  await fetch('/api/admin/users/' + id + '/role', { method: 'POST', headers, body: JSON.stringify({ role: newRole }) });
+  loadUsers();
+};

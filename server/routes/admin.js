@@ -243,4 +243,11 @@ router.get('/products/:id/detail', authRequired, adminOrModeratorRequired, (req,
   res.json({ ...p, images: imgs.map(i => ({ url: i.url })), seller: seller || {} });
 });
 
+
+router.get('/users/:id/detail', authRequired, adminOrModeratorRequired, (req, res) => {
+  const u = db.prepare('SELECT id, username, email, avatar, role, balance, frozen, is_banned, ban_reason, rating, reviews_count, deals_count, created_at, is_verified FROM users WHERE id = ?').get(Number(req.params.id));
+  if (!u) return res.status(404).json({ error: 'Пользователь не найден' });
+  res.json(u);
+});
+
 export default router;
