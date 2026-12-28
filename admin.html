@@ -75,7 +75,8 @@
     <button class="tab-btn active" data-tab="stats">📊 Статистика</button>
     <button class="tab-btn" data-tab="users">👥 Пользователи</button>
     <button class="tab-btn" data-tab="disputes">⚖️ Споры</button>
-    <button class="tab-btn" data-tab="support">🆘 Поддержка</button> <!-- ВОТ ЭТА СТРОКА -->
+    <button class="tab-btn" data-tab="support">🆘 Поддержка</button>
+          <button class="tab-btn" data-tab="products">📦 Товары</button> <!-- ВОТ ЭТА СТРОКА -->
 </div>
 
   <!-- ВКЛАДКА: СТАТИСТИКА -->
@@ -143,6 +144,21 @@
   <table>
     <thead><tr><th>Номер</th><th>Пользователь</th><th>Последнее сообщение</th><th>Статус</th><th>Действие</th></tr></thead>
     <tbody id="support-list"><tr><td colspan="5" style="text-align:center;">Загрузка...</td></tr></tbody>
+  </table>
+</div>
+
+
+<!-- ВКЛАДКА: ТОВАРЫ -->
+<div id="tab-products" class="tab-content">
+  <div class="support-filters" id="productFilters">
+    <button class="support-filter-pill active" data-status="pending" onclick="setAdminProductFilter('pending')">На проверке</button>
+    <button class="support-filter-pill" data-status="rejected" onclick="setAdminProductFilter('rejected')">Отклонённые</button>
+    <button class="support-filter-pill" data-status="active" onclick="setAdminProductFilter('active')">Активные</button>
+    <button class="support-filter-pill" data-status="all" onclick="setAdminProductFilter('all')">Все</button>
+  </div>
+  <table>
+    <thead><tr><th>ID</th><th>Товар</th><th>Продавец</th><th>Цена</th><th>Статус</th><th>Действие</th></tr></thead>
+    <tbody id="admin-products-list"><tr><td colspan="6" style="text-align:center;">Загрузка...</td></tr></tbody>
   </table>
 </div>
 

@@ -464,3 +464,5 @@ try { db.exec("ALTER TABLE products ADD COLUMN keys TEXT"); console.log('[DB] Д
 try { db.exec("ALTER TABLE deals ADD COLUMN seller_done_at TEXT"); console.log('[DB] deals.seller_done_at добавлен'); } catch(e) {}
 
 try { db.exec("ALTER TABLE deals ADD COLUMN dispute_resolved INTEGER DEFAULT 0"); db.exec("ALTER TABLE deals ADD COLUMN dispute_winner TEXT"); console.log('[DB] dispute columns added'); } catch(e) {}
+
+try { db.exec("ALTER TABLE products ADD COLUMN reject_reason TEXT"); console.log('[DB] reject_reason added'); } catch(e) {}

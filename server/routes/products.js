@@ -59,6 +59,7 @@ function sortCatalog(list) {
 
 router.get('/', authOptional, (req, res) => {
   let result = productsRepo.all();
+  result = result.filter(p => p.status === 'active');
 
   const { game, category, q } = req.query;
   if (game)     result = result.filter(p => p.game === game);
@@ -80,9 +81,14 @@ router.get('/', authOptional, (req, res) => {
 /* ---------- GET /api/products/:id ---------- */
 
 /* GET /api/products/:id — полные данные для страницы товара */
-router.get('/:id', (req, res) => {
+router.get('/:id', authOptional, (req, res) => {
   const product = productsRepo.byId(Number(req.params.id));
   if (!product) return res.status(404).json({ error: 'Товар не найден' });
+  const isOwner = req.user && product.seller_id === req.user.id;
+  const isStaff = req.user && (req.user.role === 'admin' || req.user.role === 'moderator');
+  if (product.status !== 'active' && !isOwner && !isStaff) {
+    return res.status(404).json({ error: 'Товар не найден' });
+  }
 
   // Данные о продавце
   const seller = db.prepare(`
@@ -245,6 +251,8 @@ VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, CURRENT_TIMESTAMP)
   );
 
   const productId = result.lastInsertRowid;
+  const isAdmin = req.user.role === 'admin';
+  db.prepare('UPDATE products SET status = ? WHERE id = ?').run(isAdmin ? 'active' : 'pending', productId);
   console.timeEnd('product_insert');
 
   if (req.files && req.files.length > 0) {

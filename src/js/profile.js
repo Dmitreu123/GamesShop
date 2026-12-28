@@ -37,7 +37,10 @@ async function loadProfile() {
         });
 
         if (!res.ok) throw new Error('Профиль не найден');
-        const data = await res.json();
+        let data = await res.json();
+      if (currentTab === 'products' && !isOwner) {
+        data = (Array.isArray(data) ? data : []).filter(p => p.status === 'active');
+      }
         
         profileUser = data.user;
         counts = data.counts;
@@ -286,7 +289,10 @@ function renderProducts(list) {
         const bgStyle = imgSrc
           ? `background-image:url('${escapeHTML(imgSrc)}') !important; background-size:cover !important; background-position:center !important;`
           : '';
-        return `
+        
+  const statusBadge = p.status === 'pending' ? '<span class="profile-badge status-pending">На проверке</span>' :
+    p.status === 'rejected' ? `<span class="profile-badge status-rejected">Отклонён${p.reject_reason ? ': ' + escapeHTML(p.reject_reason) : ''}</span>` : '';
+return `
         <a href="/product.html?id=${p.product_id || p.id}" class="profile-product-card">
           <div class="profile-product-image" style="${bgStyle}">
             ${!imgSrc ? `<div class="profile-product-icon"><i class="${p.icon || 'fas fa-box'}"></i></div>` : ''}
@@ -296,6 +302,7 @@ function renderProducts(list) {
           <div class="profile-product-badges">
             ${gameName ? `<span class="profile-badge game">${escapeHTML(gameName)}</span>` : ''}
             <span class="profile-badge cat">${categoryName}</span>
+            ${statusBadge}
           </div>
           <div class="profile-product-title">${escapeHTML(p.title)}</div>
           <div class="profile-product-price">

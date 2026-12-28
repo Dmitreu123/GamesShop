@@ -162,7 +162,7 @@ router.get('/:username/products', (req, res) => {
     rows = db.prepare(`
       SELECT p.*, (SELECT url FROM product_images WHERE product_id = p.id ORDER BY id ASC LIMIT 1) AS image
       FROM products p
-      WHERE p.seller_id = ? AND p.status = 'active'
+      WHERE p.seller_id = ? 
       ORDER BY p.created_at DESC
     `).all(user.id);
   } else {

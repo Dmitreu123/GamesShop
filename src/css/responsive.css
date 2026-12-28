@@ -1254,3 +1254,7 @@ main, main.container, #profileMain { padding-bottom: 12px !important; min-height
   width: 100% !important;
   max-width: 100% !important;
 }
+
+/* === MODERATION STATUS BADGES === */
+.profile-badge.status-pending { background: rgba(251,191,36,.15) !important; color: #fbbf24 !important; border: 1px solid rgba(251,191,36,.4) !important; }
+.profile-badge.status-rejected { background: rgba(255,77,109,.15) !important; color: #ff4d6d !important; border: 1px solid rgba(255,77,109,.4) !important; }

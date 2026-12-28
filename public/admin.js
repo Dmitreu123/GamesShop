@@ -14,6 +14,7 @@ function switchTab(tabId) {
   if (tabId === 'users') loadUsers();
   if (tabId === 'disputes') loadDisputes();
 if (tabId === 'support') loadSupportChats();
+  if (tabId === 'products') loadAdminProducts();
 }
 
 document.querySelectorAll('.tab-btn').forEach(btn => {
@@ -245,3 +246,42 @@ function filterStatsForRole() {
     });
   }
 }
+
+let adminProductFilter = 'pending';
+async function loadAdminProducts() {
+  try {
+    const res = await fetch('/api/admin/products?status=' + encodeURIComponent(adminProductFilter), { headers });
+    const data = await res.json();
+    const tbody = document.getElementById('admin-products-list');
+    const products = data.products || [];
+    if (!products.length) {
+      tbody.innerHTML = '<tr><td colspan="6" style="text-align:center;">Товаров нет</td></tr>';
+      return;
+    }
+    tbody.innerHTML = products.map(p => {
+      const statusText = p.status === 'pending' ? 'На проверке' : p.status === 'rejected' ? 'Отклонён' : p.status === 'active' ? 'Активен' : p.status;
+      const actions = p.status === 'pending'
+        ? `<button class="btn" style="background:#4caf50;color:#fff" onclick="approveProduct(${p.id})">Одобрить</button> <button class="btn" style="background:#f44336;color:#fff" onclick="rejectProduct(${p.id})">Отклонить</button>`
+        : p.status === 'rejected'
+          ? `<span style="color:#f44336;font-size:12px;">${escapeHTML(p.reject_reason || '')}</span>`
+          : '<span style="color:#4caf50;">Активен</span>';
+      return `<tr><td>${p.id}</td><td>${escapeHTML(p.title || '')}</td><td>${escapeHTML(p.seller_name || '')}</td><td>${p.price || 0} ₽</td><td>${statusText}</td><td>${actions}</td></tr>`;
+    }).join('');
+  } catch (e) { console.error(e); }
+}
+window.setAdminProductFilter = (st) => {
+  adminProductFilter = st;
+  document.querySelectorAll('#productFilters .support-filter-pill').forEach(b => b.classList.toggle('active', b.dataset.status === st));
+  loadAdminProducts();
+};
+window.approveProduct = async (id) => {
+  if (!(await window.adminConfirm('Одобрить товар и опубликовать?'))) return;
+  await fetch(`/api/admin/products/${id}/approve`, { method: 'POST', headers });
+  loadAdminProducts();
+};
+window.rejectProduct = async (id) => {
+  const reason = prompt('Причина отклонения:');
+  if (!reason || !reason.trim()) return;
+  await fetch(`/api/admin/products/${id}/reject`, { method: 'POST', headers, body: JSON.stringify({ reason }) });
+  loadAdminProducts();
+};

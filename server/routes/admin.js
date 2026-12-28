@@ -187,4 +187,40 @@ router.post('/support/:chatId/reply', authRequired, adminOrModeratorRequired, (r
 });
 
 
+
+// ===== МОДЕРАЦИЯ ТОВАРОВ =====
+router.get('/products', authRequired, adminOrModeratorRequired, (req, res) => {
+  const status = String(req.query.status || 'pending');
+  let where = '';
+  if (status === 'pending') where = "WHERE p.status = 'pending'";
+  else if (status === 'rejected') where = "WHERE p.status = 'rejected'";
+  else if (status === 'active') where = "WHERE p.status = 'active'";
+  const rows = db.prepare(`
+    SELECT p.*, u.username AS seller_name, u.email AS seller_email
+    FROM products p
+    LEFT JOIN users u ON u.id = p.seller_id
+    ${where}
+    ORDER BY p.id DESC
+  `).all();
+  res.json({ products: rows });
+});
+
+router.post('/products/:id/approve', authRequired, adminOrModeratorRequired, (req, res) => {
+  const id = Number(req.params.id);
+  const p = db.prepare('SELECT * FROM products WHERE id = ?').get(id);
+  if (!p) return res.status(404).json({ error: 'Товар не найден' });
+  db.prepare("UPDATE products SET status = 'active', reject_reason = NULL WHERE id = ?").run(id);
+  res.json({ ok: true });
+});
+
+router.post('/products/:id/reject', authRequired, adminOrModeratorRequired, (req, res) => {
+  const id = Number(req.params.id);
+  const reason = String(req.body.reason || '').trim();
+  if (!reason) return res.status(400).json({ error: 'Укажите причину отклонения' });
+  const p = db.prepare('SELECT * FROM products WHERE id = ?').get(id);
+  if (!p) return res.status(404).json({ error: 'Товар не найден' });
+  db.prepare("UPDATE products SET status = 'rejected', reject_reason = ? WHERE id = ?").run(reason, id);
+  res.json({ ok: true });
+});
+
 export default router;
