@@ -90,7 +90,11 @@ router.get('/:id', authOptional, (req, res) => {
   }
   const isOwner = dbUser && product.seller_id === dbUser.id;
   const isStaff = dbUser && (dbUser.role === 'admin' || dbUser.role === 'moderator' || dbUser.email === 'admin@games.shop');
-  if (product.status !== 'active' && !isOwner && !isStaff) {
+  let _hasDeal = false;
+  if (req.user && !isOwner && !isStaff) {
+    _hasDeal = !!db.prepare('SELECT id FROM deals WHERE product_id = ? AND buyer_id = ?').get(product.id, req.user.id);
+  }
+  if (product.status !== 'active' && !isOwner && !isStaff && !_hasDeal) {
     return res.status(404).json({ error: 'Товар не найден' });
   }
 

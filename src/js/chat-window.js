@@ -47,14 +47,16 @@ async function loadChat() {
         const data = await res.json();
 deal = data.deal;
 partner = data.partner;
+  product = data.product || null;
 
 // Загружаем товар СНАЧАЛА
-if (deal.product_id) {
+if (!product && deal.product_id) {
     try {
-        const pRes = await fetch(`/api/products/${deal.product_id}`);
-        if (pRes.ok) product = await pRes.json();
+      const token = getToken();
+      const pRes = await fetch(`/api/products/${deal.product_id}`, token ? { headers: { Authorization: 'Bearer ' + token } } : undefined);
+      if (pRes.ok) product = await pRes.json();
     } catch {}
-}
+  }
 
 // ТЕПЕРЬ рендерим шапку (product уже есть)
 renderHeader();
@@ -73,6 +75,9 @@ await loadMessages();
 /* ---------- Шапка ---------- */
 
 function renderHeader() {
+  if (!product && deal && deal.product_title) {
+    product = { title: deal.product_title, price: deal.amount, icon: 'fas fa-box', images: [] };
+  }
     const avatarHTML = partner.avatar
         ? `<img src="${partner.avatar}" alt="">`
         : escapeHTML(partner.username[0].toUpperCase());
@@ -108,91 +113,26 @@ function renderHeader() {
 /* ---------- Карточка заказа внизу ---------- */
 
 function renderOrderCard() {
-    const card = document.getElementById('chatOrderCard');
-    if (!card) return;
-
-    if (!product) {
-        card.style.display = 'none';
-        return;
-    }
-
-    card.style.display = 'block';
-
-    const imageHTML = product.images && product.images.length > 0
-        ? `<img src="${product.images[0].url}" alt="">`
-        : `<div class="chat-order-icon"><i class="${product.icon || 'fas fa-box'}"></i></div>`;
-
-    const statusText = deal.status === 'completed' ? 'Завершено' : 'В процессе';
-    const statusColor = deal.status === 'completed' ? '#10b981' : '#fbbf24';
-
-    card.innerHTML = `
-        <a href="/deal.html?id=${dealId}" class="chat-order-inner">
-            <div class="chat-order-img">${imageHTML}</div>
-            <div class="chat-order-info">
-                <div class="chat-order-title">${escapeHTML(product.title)}</div>
-                <div class="chat-order-status" style="color:${statusColor};">
-                    ● ${statusText}
-                </div>
-            </div>
-            <div class="chat-order-price">${formatPrice(deal.amount)}</div>
-            <i class="fas fa-chevron-right" style="color:var(--text-dim);"></i>
-        </a>
-    `;
+  const card = document.getElementById('chatOrderCard');
+  if (!card) return;
+  const p = product || { title: (deal && deal.product_title) || 'Товар', price: (deal && deal.amount) || 0, icon: 'fas fa-box', images: [] };
+  card.style.display = 'block';
+  const imageHTML = (p.images && p.images.length > 0)
+    ? `<img src="${p.images[0].url || p.images[0]}" alt="">`
+    : `<div class="chat-order-icon"><i class="${p.icon || 'fas fa-box'}"></i></div>`;
+  const statusMap = { pending: 'В процессе', waiting_confirmation: 'Ожидает подтверждения', completed: 'Завершено', cancelled: 'Отменено', disputed: 'Спор' };
+  const statusText = statusMap[deal.status] || 'В процессе';
+  const statusColor = deal.status === 'completed' ? '#10b981' : deal.status === 'cancelled' ? '#ff4d6d' : '#fbbf24';
+  card.innerHTML = `
+    <a href="/deal.html?id=${dealId}" class="chat-order-inner">
+      <div class="chat-order-img">${imageHTML}</div>
+      <div class="chat-order-info">
+        <div class="chat-order-title">${escapeHTML(p.title)}</div>
+        <div class="chat-order-price">${formatPrice(p.price || deal.amount)}</div>
+        <div class="chat-order-status" style="color:${statusColor};">● ${statusText}</div>
+      </div>
+    </a>`;
 }
-
-/* ---------- История сообщений ---------- */
-
-async function loadMessages() {
-    const container = document.getElementById('chatMessages');
-    container.innerHTML = '<div style="text-align:center;padding:20px;color:var(--text-dim);"><i class="fas fa-spinner fa-spin"></i></div>';
-
-    try {
-        const token = getToken();
-        const res = await fetch(`/api/messages/${dealId}`, {
-            headers: { Authorization: `Bearer ${token}` }
-        });
-        if (!res.ok) throw new Error('Не удалось загрузить сообщения');
-
-        const messages = await res.json();
-      try {
-        const dr = await fetch(`/api/deals/${dealId}`, { headers: { Authorization: `Bearer ${getToken()}` } });
-        if (dr.ok) { const dd = await dr.json(); window.__chatReview = dd.review || null; }
-      } catch(e) {}
-        container.innerHTML = '';
-
-        // Если сделка завершена — показываем инфо-блок
-        if (deal.status === 'completed') {
-            appendSystemMessage('Сделка успешно завершена');
-        }
-
-        if (messages.length === 0) {
-            appendSystemMessage('Начните диалог');
-        } else {
-            messages.forEach(m => appendMessage(m, false));
-        }
-
-        // Если сделка завершена — кнопка "Оставить отзыв"
-        if (deal.status === 'completed' && deal.is_buyer) {
-    if (window.__chatReview) {
-      const cont = document.getElementById('chatMessages');
-      const div = document.createElement('div');
-      div.className = 'chat-msg-system';
-      div.style.cssText = 'text-align:center;padding:10px 0;color:#4caf50;font-size:13px;';
-      div.textContent = 'Вы уже оставили отзыв';
-      cont.appendChild(div);
-      scrollBottom();
-    } else {
-      appendReviewButton();
-    }
-  }
-
-        scrollBottom();
-    } catch (err) {
-        container.innerHTML = `<div style="text-align:center;padding:20px;color:var(--danger);">${escapeHTML(err.message)}</div>`;
-    }
-}
-
-/* ---------- Добавить сообщение ---------- */
 
 function appendMessage(msg, scroll = true) {
     const container = document.getElementById('chatMessages');

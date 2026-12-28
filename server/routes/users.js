@@ -199,46 +199,20 @@ router.get('/:username/products', authOptional, (req, res) => {
 router.get('/:username/purchases', (req, res) => {
   const user = usersRepo.findByUsername(req.params.username);
   if (!user) return res.status(404).json({ error: 'Не найден' });
-
   const status = req.query.status || 'active';
-  const dealStatus = status === 'done' ? 'completed' : 'pending';
-
-  const rows = db.prepare(`
-    SELECT d.id AS deal_id, d.amount, d.status AS deal_status, d.created_at,
-           p.title, p.game, p.category, p.id AS product_id,
-           s.username AS seller_name,
-           (SELECT url FROM product_images WHERE product_id = p.id ORDER BY id LIMIT 1) AS image
-    FROM deals d
-    JOIN products p ON p.id = d.product_id
-    JOIN users s ON s.id = d.seller_id
-    WHERE d.buyer_id = ? AND d.status = ?
-    ORDER BY d.created_at DESC
-  `).all(user.id, dealStatus);
-
+  const rows = status === 'done'
+    ? db.prepare(`SELECT d.id AS deal_id, d.amount, d.status AS deal_status, d.created_at, p.title, p.game, p.category, p.id AS product_id, s.username AS seller_name, (SELECT url FROM product_images WHERE product_id = p.id ORDER BY id LIMIT 1) AS image FROM deals d JOIN products p ON p.id = d.product_id JOIN users s ON s.id = d.seller_id WHERE d.buyer_id = ? AND d.status = 'completed' ORDER BY d.created_at DESC`).all(user.id)
+    : db.prepare(`SELECT d.id AS deal_id, d.amount, d.status AS deal_status, d.created_at, p.title, p.game, p.category, p.id AS product_id, s.username AS seller_name, (SELECT url FROM product_images WHERE product_id = p.id ORDER BY id LIMIT 1) AS image FROM deals d JOIN products p ON p.id = d.product_id JOIN users s ON s.id = d.seller_id WHERE d.buyer_id = ? AND d.status IN ('pending','waiting_confirmation','disputed') ORDER BY d.created_at DESC`).all(user.id);
   res.json(rows);
 });
-
-/* ---------- GET /api/users/:username/sales?status=active|done ---------- */
 
 router.get('/:username/sales', (req, res) => {
   const user = usersRepo.findByUsername(req.params.username);
   if (!user) return res.status(404).json({ error: 'Не найден' });
-
   const status = req.query.status || 'active';
-  const dealStatus = status === 'done' ? 'completed' : 'pending';
-
-  const rows = db.prepare(`
-    SELECT d.id AS deal_id, d.amount, d.status AS deal_status, d.created_at,
-           p.title, p.game, p.category, p.id AS product_id,
-           b.username AS buyer_name,
-           (SELECT url FROM product_images WHERE product_id = p.id ORDER BY id LIMIT 1) AS image
-    FROM deals d
-    JOIN products p ON p.id = d.product_id
-    JOIN users b ON b.id = d.buyer_id
-    WHERE d.seller_id = ? AND d.status = ?
-    ORDER BY d.created_at DESC
-  `).all(user.id, dealStatus);
-
+  const rows = status === 'done'
+    ? db.prepare(`SELECT d.id AS deal_id, d.amount, d.status AS deal_status, d.created_at, p.title, p.game, p.category, p.id AS product_id, b.username AS buyer_name, (SELECT url FROM product_images WHERE product_id = p.id ORDER BY id LIMIT 1) AS image FROM deals d JOIN products p ON p.id = d.product_id JOIN users b ON b.id = d.buyer_id WHERE d.seller_id = ? AND d.status = 'completed' ORDER BY d.created_at DESC`).all(user.id)
+    : db.prepare(`SELECT d.id AS deal_id, d.amount, d.status AS deal_status, d.created_at, p.title, p.game, p.category, p.id AS product_id, b.username AS buyer_name, (SELECT url FROM product_images WHERE product_id = p.id ORDER BY id LIMIT 1) AS image FROM deals d JOIN products p ON p.id = d.product_id JOIN users b ON b.id = d.buyer_id WHERE d.seller_id = ? AND d.status IN ('pending','waiting_confirmation','disputed') ORDER BY d.created_at DESC`).all(user.id);
   res.json(rows);
 });
 

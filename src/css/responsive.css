@@ -1289,3 +1289,7 @@ main, main.container, #profileMain { padding-bottom: 12px !important; min-height
   .controls { flex-direction: column !important; align-items: stretch !important; }
   .controls input, .controls select { width: 100% !important; max-width: 100% !important; flex: 1 1 auto !important; min-width: 0 !important; }
 }
+
+/* === CHAT ORDER CARD === */
+.chat-order-price { color:#00e5ff !important; font-weight:800 !important; font-size:13px !important; margin-top:2px !important; }
+.chat-order-status { font-size:11px !important; margin-top:2px !important; }

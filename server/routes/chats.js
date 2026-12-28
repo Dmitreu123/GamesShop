@@ -61,7 +61,11 @@ router.get('/:dealId', authRequired, (req, res) => {
     avatar: isBuyer ? deal.seller_avatar : deal.buyer_avatar
   };
 
+  const _prod = db.prepare('SELECT id, title, price, icon, category, transfer_type, description, uc_amount FROM products WHERE id = ?').get(deal.product_id);
+  const _imgs = _prod ? db.prepare('SELECT url FROM product_images WHERE product_id = ? ORDER BY id ASC').all(_prod.id) : [];
+  const productObj = _prod ? { ..._prod, images: _imgs } : null;
   res.json({
+    product: productObj,
     deal: {
       id: deal.id,
       product_id: deal.product_id,
