@@ -33,6 +33,7 @@ export function renderFooter() {
           <a href="/agreement.html"><i class="fas fa-file-signature"></i> Пользовательское соглашение</a>
           <a href="/terms.html"><i class="fas fa-gavel"></i> Условия продажи</a>
           <a href="/contacts.html"><i class="fas fa-envelope"></i> Контакты</a>
+          <a href="/requisites.html"><i class="fas fa-file-contract"></i> Реквизиты</a>
         </div>
 
         <div class="gsf-row">

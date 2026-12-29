@@ -1,34 +1,98 @@
 <!DOCTYPE html>
 <html lang="ru">
 <head>
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=2">
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Условия продажи — Games Shop</title>
-    <link rel="stylesheet" href="/src/css/style.css">
-    <style>
-        body { background: #121212; color: #fff; font-family: system-ui, sans-serif; padding: 20px; line-height: 1.6; }
-        .container { max-width: 800px; margin: 0 auto; }
-        h1 { font-size: 24px; margin-bottom: 20px; color: #fff; }
-        h2 { font-size: 18px; margin-top: 25px; color: #2196f3; }
-        p { color: #ccc; margin-bottom: 10px; }
-        .back-btn { display: inline-flex; align-items: center; gap: 8px; color: #fff; text-decoration: none; margin-bottom: 20px; font-size: 16px; }
-    </style>
+<link rel="icon" type="image/svg+xml" href="/favicon.svg?v=2">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Условия продажи — Games Shop</title>
+<link rel="stylesheet" href="/src/css/style.css">
+<link rel="stylesheet" href="/src/css/responsive.css">
+<style>
+  body{background:#0d1317!important;color:#e2e8f0;margin:0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif}
+  .legal{max-width:760px;margin:0 auto;padding:18px 14px 90px}
+  .legal-back{display:inline-flex;align-items:center;gap:8px;color:#fff;text-decoration:none;font-size:14px;margin-bottom:16px}
+  .legal h1{font-size:24px;font-weight:800;margin:0 0 6px;color:#fff}
+  .legal .updated{color:#8b98a5;font-size:12px;margin-bottom:18px}
+  .legal-card{background:#12181c;border:1px solid #263238;border-radius:18px;padding:18px;margin-bottom:14px}
+  .legal-card h2{font-size:16px;color:#00e5ff;margin:0 0 10px;font-weight:800}
+  .legal-card p,.legal-card li{color:#cbd5e1;font-size:14px;line-height:1.55}
+  .legal-card ul{padding-left:18px;margin:8px 0}
+  .legal-card li{margin-bottom:6px}
+  .legal-req{background:#12181c;border:1px solid #263238;border-radius:18px;padding:18px;font-size:13.5px;color:#cbd5e1;line-height:1.7}
+  .legal-req b{color:#fff}
+  .legal a{color:#00e5ff}
+</style>
 </head>
 <body>
-    <div class="container">
-        <a href="/" class="back-btn"><i class="fas fa-arrow-left"></i> На главную</a>
-        <h1>Условия продажи</h1>
-        <p>👋 Приветствуем, Продавец! Games Shop — это маркетплейс для игр и приложений.</p>
-        <h2>Чтобы начать:</h2>
-        <ul>
-            <li>Нажмите кнопку "Продать".</li>
-            <li>Выберите игру или приложение.</li>
-            <li>Выберите подходящую категорию и способ передачи товара.</li>
-            <li>Заполните все поля в карточке товара.</li>
-        </ul>
-        <h2>Правила безопасности</h2>
-        <p>Запрещено вести переписку за пределами сайта. Все данные передаются только через чат на сайте. Средства замораживаются до подтверждения покупки.</p>
-    </div>
+<div class="legal">
+  <a class="legal-back" href="/"><i class="fas fa-arrow-left"></i> На главную</a>
+  <h1>Условия продажи</h1>
+  <div class="updated">Редакция от 29.12.2026</div>
+
+  <div class="legal-card">
+    <h2>1. Общие правила</h2>
+    <p>Games Shop — маркетплейс для игр и приложений. Продавец размещает товар, проходит модерацию, после одобрения товар появляется в каталоге. Администрация вправе отклонить товар с указанием причины.</p>
+  </div>
+
+  <div class="legal-card">
+    <h2>2. Как начать</h2>
+    <ul>
+      <li>Нажмите кнопку «Продать».</li>
+      <li>Выберите игру или приложение.</li>
+      <li>Выберите категорию и способ передачи товара.</li>
+      <li>Заполните все поля карточки: название, описание, фото, цену, данные товара.</li>
+    </ul>
+  </div>
+
+  <div class="legal-card">
+    <h2>3. Требования к товару</h2>
+    <ul>
+      <li>Товар должен соответствовать описанию и категории.</li>
+      <li>Фото — реальные, без чужих водяных знаков и недостоверной информации.</li>
+      <li>Запрещено продавать взломанные аккаунты, читы, вирусы, украденные данные.</li>
+      <li>Данные для передачи (логин/пароль/ключи) должны быть рабочими.</li>
+    </ul>
+  </div>
+
+  <div class="legal-card">
+    <h2>4. Модерация</h2>
+    <p>Новые товары отправляются на проверку. До одобрения товар виден только продавцу в его профиле со статусом «На проверке». Модератор проверяет наличие названия, описания, фото и данных. При нарушении товар отклоняется, причина отображается в профиле.</p>
+  </div>
+
+  <div class="legal-card">
+    <h2>5. Комиссия и выплаты</h2>
+    <ul>
+      <li>Комиссия сервиса — <b>5%</b> от суммы сделки.</li>
+      <li>После подтверждения покупателем выплата поступает продавцу.</li>
+      <li>Выплата может быть заморожена на 24 часа после завершения сделки.</li>
+      <li>Вывод доступен после разморозки на основной баланс.</li>
+    </ul>
+  </div>
+
+  <div class="legal-card">
+    <h2>6. Безопасность сделки</h2>
+    <p>Запрещено вести переписку за пределами сайта. Все данные передаются только через чат на сайте. Средства замораживаются до подтверждения покупки.</p>
+  </div>
+
+  <div class="legal-card">
+    <h2>7. Споры и возвраты</h2>
+    <p>Покупатель может открыть спор в период защиты сделки. Модератор/админ рассматривает спор и принимает решение: возврат покупателю или перевод продавцу. Решение фиксируется в системе.</p>
+  </div>
+
+  <div class="legal-card">
+    <h2>8. Ответственность продавца</h2>
+    <ul>
+      <li>За достоверность данных и работоспособность товара.</li>
+      <li>За соблюдение сроков передачи (до 24 часов).</li>
+      <li>За нарушение правил — блокировка товара/аккаунта.</li>
+    </ul>
+  </div>
+
+  <div class="legal-req">
+    <b>ИП Крючков Дмитрий Алексеевич</b><br>
+    ИНН 525111491977 · ОГРНИП 326527500211413<br>
+    Email: gamesshop003@gmail.com · Сайт: games-shop.shop
+  </div>
+</div>
 </body>
 </html>
