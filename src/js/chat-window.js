@@ -82,7 +82,8 @@ async function loadMessages() {
     const token = getToken();
     const res = await fetch(`/api/chats/${dealId}`, { headers: { Authorization: 'Bearer ' + token } });
     if (!res.ok) throw new Error('Ошибка загрузки сообщений');
-    const messages = await res.json();
+    const _data = await res.json();
+    const messages = Array.isArray(_data) ? _data : (_data.messages || []);
     container.innerHTML = '';
 
     // Проверяем отзыв по сделке (один раз)
