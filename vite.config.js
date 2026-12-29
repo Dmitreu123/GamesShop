@@ -22,6 +22,7 @@ export default defineConfig({
   build: {
     rollupOptions: {
 input: {
+        requisites: path.resolve(__dirname, 'requisites.html'),
   main: path.resolve(__dirname, 'index.html'),
   login: path.resolve(__dirname, 'login.html'),
   profile: path.resolve(__dirname, 'profile.html'),
