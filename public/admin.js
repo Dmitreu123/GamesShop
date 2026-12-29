@@ -384,7 +384,8 @@ window.openAdminUser = async function(id) {
         Email: <b style="color:#fff;">${escapeHTML(u.email || '')}</b><br>
         Роль: <b style="color:#fff;">${roleLabel}</b><br>
         Баланс: <b style="color:#10b981;">${Number(u.balance || 0).toFixed(2)} ₽</b><br>
-        Заморожено: <b style="color:#fbbf24;">${Number(u.frozen || 0).toFixed(2)} ₽</b><br>
+        Заморожено (эскроу): <b style="color:#fbbf24;">${Number(u.frozen || 0).toFixed(2)} ₽</b><br>
+        В заморозке выплат: <b style="color:#fbbf24;">${Number(u.payout_hold || 0).toFixed(2)} ₽</b>${u.payout_hold_until ? ' <span style="color:#8b98a5;">(до ' + new Date(u.payout_hold_until).toLocaleString('ru-RU') + ')</span>' : ''}<br>
         Рейтинг: <b style="color:#fbbf24;">★ ${Number(u.rating || 0).toFixed(1)}</b> (${u.reviews_count || 0} отзывов)<br>
         Сделок: <b style="color:#fff;">${u.deals_count || 0}</b><br>
         Регистрация: <b style="color:#fff;">${u.created_at ? new Date(u.created_at).toLocaleDateString('ru-RU') : '—'}</b><br>

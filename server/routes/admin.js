@@ -247,7 +247,8 @@ router.get('/products/:id/detail', authRequired, adminOrModeratorRequired, (req,
 router.get('/users/:id/detail', authRequired, adminOrModeratorRequired, (req, res) => {
   const u = db.prepare('SELECT id, username, email, avatar, role, balance, frozen, is_banned, ban_reason, rating, reviews_count, deals_count, created_at, is_verified FROM users WHERE id = ?').get(Number(req.params.id));
   if (!u) return res.status(404).json({ error: 'Пользователь не найден' });
-  res.json(u);
+  const hold = payoutHoldsRepo.totalBySeller(u.id);
+  res.json({ ...u, payout_hold: hold.total || 0, payout_hold_until: hold.until || null });
 });
 
 export default router;
