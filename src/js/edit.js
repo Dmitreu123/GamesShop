@@ -82,6 +82,20 @@ function renderExtraFields() {
   const container = document.getElementById('extraFields');
   if (!container) return;
   const type = getProductType();
+  const hideDataFields = (type === 'uc' || type === 'metro');
+  const dataCard = document.querySelector('.edit-card h3 i.fa-lock')?.closest('.edit-card');
+  if (dataCard) {
+    dataCard.querySelectorAll('.form-group').forEach(g => {
+      const label = g.querySelector('label');
+      if (!label) return;
+      const t = label.textContent.trim();
+      if (hideDataFields && (t.startsWith('Логин') || t.startsWith('Пароль') || t.startsWith('ID аккаунта'))) {
+        g.style.display = 'none';
+      } else {
+        g.style.display = '';
+      }
+    });
+  }
   const attrs = getAttrs();
 
   if (type === 'uc') {

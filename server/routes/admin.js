@@ -1,6 +1,6 @@
 import { Router } from 'express';
 import { authRequired, adminOrModeratorRequired } from '../auth.js';
-import db from '../db.js';
+import db, { payoutHoldsRepo } from '../db.js';
 
 const router = Router();
 
