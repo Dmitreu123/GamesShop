@@ -64,7 +64,9 @@ router.get('/:dealId', authRequired, (req, res) => {
   const _prod = db.prepare('SELECT id, title, price, icon, category, transfer_type, description, uc_amount FROM products WHERE id = ?').get(deal.product_id);
   const _imgs = _prod ? db.prepare('SELECT url FROM product_images WHERE product_id = ? ORDER BY id ASC').all(_prod.id) : [];
   const productObj = _prod ? { ..._prod, images: _imgs } : null;
+  const messages = db.prepare('SELECT m.*, u.username AS sender_name, u.avatar AS sender_avatar FROM messages m JOIN users u ON u.id = m.sender_id WHERE m.deal_id = ? ORDER BY m.id ASC').all(dealId);
   res.json({
+    messages,
     product: productObj,
     deal: {
       id: deal.id,

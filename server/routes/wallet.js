@@ -10,10 +10,13 @@ const router = Router();
 router.get('/balance', authRequired, (req, res) => {
   const user = usersRepo.findById(req.user.id);
   if (!user) return res.status(401).json({ error: 'Сессия устарела' });
+  const hold = payoutHoldsRepo.totalBySeller(user.id);
   res.json({
     balance: user.balance,
     frozen: user.frozen,
-    available: user.balance // пока нет удержания
+    payout_hold: hold.total || 0,
+    payout_hold_until: hold.until || null,
+    available: user.balance
   });
 });
 
