@@ -1,3 +1,4 @@
+import { openHoldsModal } from './holds-modal.js';
 /* ==========================================================
    Страница кошелька /dashboard.html
    ========================================================== */
@@ -57,7 +58,14 @@ async function loadBalance() {
       frozenEl.style.cssText = 'color:#fbbf24;font-size:12px;margin-top:4px;';
       balEl.parentElement.appendChild(frozenEl);
     }
-    if (frozenEl) frozenEl.textContent = holdTotal > 0 ? ('В заморозке: ' + formatPrice(holdTotal)) : '';
+    if (frozenEl) {
+    frozenEl.textContent = holdTotal > 0 ? ('В заморозке: ' + formatPrice(holdTotal)) : '';
+    if (holdTotal > 0) {
+      frozenEl.style.cursor = 'pointer';
+      frozenEl.style.textDecoration = 'underline dotted';
+      frozenEl.onclick = () => openHoldsModal();
+    }
+  }
   } catch (err) {
     console.error('loadBalance:', err);
     }

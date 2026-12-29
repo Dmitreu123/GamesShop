@@ -1,3 +1,4 @@
+import { openHoldsModal } from './holds-modal.js';
 import './auth.js';
 import './nav.js';
 import { getToken, getUser, isLoggedIn, clearAuth } from './auth.js';
@@ -61,6 +62,7 @@ async function loadProfile() {
         }
 
         renderProfile();
+  bindFrozenPill();
   const menuBtnHeader = document.getElementById('profileMenuBtn');
   if (menuBtnHeader) menuBtnHeader.style.display = isOwner ? '' : 'none';
 
@@ -552,3 +554,13 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   });
 })();
+
+function bindFrozenPill() {
+  document.querySelectorAll('.pill-frozen').forEach(el => {
+    el.style.cursor = 'pointer';
+    el.addEventListener('click', (e) => {
+      e.preventDefault();
+      openHoldsModal();
+    });
+  });
+}

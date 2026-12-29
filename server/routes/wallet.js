@@ -93,4 +93,20 @@ router.post('/withdraw', authRequired, (req, res) => {
   res.json({ balance: usersRepo.findById(req.user.id).balance });
 });
 
+
+/* ---------- Замороженные выплаты (список) ---------- */
+router.get('/holds', authRequired, (req, res) => {
+  const rows = db.prepare(`
+    SELECT h.id, h.amount, h.release_at, h.deal_id,
+           p.title AS product_title,
+           (SELECT url FROM product_images WHERE product_id = p.id ORDER BY id ASC LIMIT 1) AS product_image
+    FROM payout_holds h
+    LEFT JOIN deals d ON d.id = h.deal_id
+    LEFT JOIN products p ON p.id = d.product_id
+    WHERE h.seller_id = ? AND h.released = 0
+    ORDER BY h.release_at ASC
+  `).all(req.user.id);
+  res.json({ holds: rows });
+});
+
 export default router;
