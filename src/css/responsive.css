@@ -1293,3 +1293,17 @@ main, main.container, #profileMain { padding-bottom: 12px !important; min-height
 /* === CHAT ORDER CARD === */
 .chat-order-price { color:#00e5ff !important; font-weight:800 !important; font-size:13px !important; margin-top:2px !important; }
 .chat-order-status { font-size:11px !important; margin-top:2px !important; }
+
+/* === SELL GAME STATIC (когда игра уже выбрана) === */
+.sell-game-static {
+  display: flex; align-items: center; gap: 10px;
+  background: #0d1317; border: 1px solid #263238; border-radius: 12px;
+  padding: 10px 12px; margin-bottom: 6px;
+}
+.sell-game-static-icon {
+  width: 36px; height: 36px; border-radius: 10px; overflow: hidden;
+  display: flex; align-items: center; justify-content: center;
+  background: #161d22; color: #00e5ff; font-size: 18px; flex-shrink: 0;
+}
+.sell-game-static-icon img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.sell-game-static-name { color: #fff; font-weight: 700; font-size: 15px; }

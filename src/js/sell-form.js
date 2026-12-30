@@ -190,7 +190,14 @@ function step1(){
   }
   const ph=uc?`Например: ${gamesList.find(g=>g.id===state.game)?.name||'PUBG Mobile'} ${getUcValue()||60} UC`:`Например: ${gamesList.find(g=>g.id===state.game)?.name||'PUBG Mobile'} аккаунт с 5 скинами`;
   return `<h2 class="sell-step-title">Основная информация</h2>
-    <label class="sell-label">Игра</label><select id="sfGame" class="sell-input"><option value="">— Выберите игру —</option>${gameOptions}</select>
+    ${currentGame ? `
+    <label class="sell-label">Игра</label>
+    <div class="sell-game-static">
+      <div class="sell-game-static-icon">${currentGame.icon && (currentGame.icon.includes('http') || currentGame.icon.startsWith('/')) ? `<img src="${escapeHTML(currentGame.icon)}" alt="">` : `<i class="${currentGame.icon || 'fas fa-gamepad'}"></i>`}</div>
+      <div class="sell-game-static-name">${escapeHTML(currentGame.name)}</div>
+    </div>` : `
+    <label class="sell-label">Игра</label>
+    <select id="sfGame" class="sell-input"><option value="">— Выберите игру —</option>${gameOptions}</select>`}
     ${transferHtml}
     <label class="sell-label" style="margin-top:14px;">Название товара</label><input type="text" id="sfTitle" class="sell-input" placeholder="${escapeHTML(ph)}" value="${escapeHTML(state.title)}" maxlength="120">
     <label class="sell-label" style="margin-top:14px;">Описание</label><textarea id="sfDescription" class="sell-input" rows="4" placeholder="Что входит в товар..." maxlength="2000">${escapeHTML(state.description)}</textarea>`;
