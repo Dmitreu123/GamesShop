@@ -79,7 +79,7 @@ function injectStyles() {
 
 function isUc(){const t=(state.categoryTitle||'').toLowerCase(),c=(state.category||'').toLowerCase();return c==='items'||c==='uc'||t.includes('uc')||t.includes('валют')||t.includes('донат');}
 function isAcc(){const t=(state.categoryTitle||'').toLowerCase(),c=(state.category||'').toLowerCase();return c==='accounts'||c==='account'||t.includes('аккаунт');}
-function isMetro(){const t=(state.categoryTitle||'').toLowerCase();return t.includes('metro')||t.includes('метро');}
+function isMetro(){const t=String(state.categoryTitle||'').toLowerCase();const c=String(state.category||'').toLowerCase();return t.includes('metro')||t.includes('метро')||c.includes('metro')||c.includes('метро')||c.includes('royale');}
 function getUcValue(){return state.ucAmount==='other'?(Number(state.customUc)||0):(Number(state.ucAmount)||0);}
 
 export async function openSellModal({gameId=null,categoryId=null,categoryTitle=''}={}) {
@@ -139,6 +139,7 @@ function renderStep(){
 
 function step1(){
   const gameOptions=gamesList.map(g=>`<option value="${g.id}" ${state.game===g.id?'selected':''}>${escapeHTML(g.name)}</option>`).join('');
+  const currentGame = gamesList.find(g => g.id === state.game);
   const uc=isUc(),acc=isAcc(),metro=isMetro();
   let transferHtml='';
   if(uc){
@@ -197,7 +198,10 @@ function step1(){
       <div class="sell-game-static-name">${escapeHTML(currentGame.name)}</div>
     </div>` : `
     <label class="sell-label">Игра</label>
-    <select id="sfGame" class="sell-input"><option value="">— Выберите игру —</option>${gameOptions}</select>`}
+    ${currentGame ? `<div class="sell-game-static">
+      <div class="sell-game-static-icon">${currentGame.icon && (currentGame.icon.includes('http') || currentGame.icon.startsWith('/')) ? `<img src="${escapeHTML(currentGame.icon)}" alt="">` : `<i class="${currentGame.icon || 'fas fa-gamepad'}"></i>`}</div>
+      <div class="sell-game-static-name">${escapeHTML(currentGame.name)}</div>
+    </div>` : `<select id="sfGame" class="sell-input"><option value="">— Выберите игру —</option>${gameOptions}</select>`}`}
     ${transferHtml}
     <label class="sell-label" style="margin-top:14px;">Название товара</label><input type="text" id="sfTitle" class="sell-input" placeholder="${escapeHTML(ph)}" value="${escapeHTML(state.title)}" maxlength="120">
     <label class="sell-label" style="margin-top:14px;">Описание</label><textarea id="sfDescription" class="sell-input" rows="4" placeholder="Что входит в товар..." maxlength="2000">${escapeHTML(state.description)}</textarea>`;
